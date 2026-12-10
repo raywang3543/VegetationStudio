@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "vegetation-studio": {
+      "command": "node",
+      "args": [
+        "e:/path/to/VegetationStudio/mcp/server.mjs",
+        "--token-file",
+        "e:/path/to/VegetationStudio/.vegetation_studio_mcp.json"
+      ]
+    }
+  }
+}
