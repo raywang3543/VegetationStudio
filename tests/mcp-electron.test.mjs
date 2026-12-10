@@ -385,7 +385,11 @@ describe('Electron Dual-Mode Server & MCP Protocol', () => {
       kind: 'internal',
       route: '/scene.html?x=1',
     })
-    expect(electronMain.classifyWindowOpenUrl('http://127.0.0.1:70050/scene.html', base).kind).toBe('external')
+    expect(electronMain.classifyWindowOpenUrl('http://127.0.0.1:7006/scene.html', base)).toEqual({
+      kind: 'external',
+      url: 'http://127.0.0.1:7006/scene.html',
+    })
+    expect(electronMain.classifyWindowOpenUrl('http://127.0.0.1:70050/scene.html', base)).toEqual({ kind: 'deny' })
     expect(electronMain.classifyWindowOpenUrl('http://127.0.0.1:7005@evil.com/scene.html', base).kind).toBe('external')
     expect(electronMain.classifyWindowOpenUrl('http://127.0.0.1:7005.evil.com/scene.html', base).kind).toBe('deny')
     expect(electronMain.classifyWindowOpenUrl('https://example.com/help', base)).toEqual({

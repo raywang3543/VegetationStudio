@@ -1,5 +1,3 @@
-import fs from 'node:fs'
-import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 // @ts-expect-error -- plain ESM module without .d.ts declarations
 import { executeMcpTool } from '../mcp/tools.mjs'
@@ -167,31 +165,29 @@ describe('Ecological Taxonomy & Classification (M2)', () => {
     }
   })
 
-  it('parses real user-presets/presets.json (19 items) and user-presets/scenes.json (4 items) read-only with zero mutation', () => {
-    const presetsPath = path.resolve(process.cwd(), 'user-presets/presets.json')
-    const scenesPath = path.resolve(process.cwd(), 'user-presets/scenes.json')
-
-    const presetsRaw = JSON.parse(fs.readFileSync(presetsPath, 'utf8')) as { items: unknown[] }
-    expect(presetsRaw.items).toHaveLength(19)
-    for (const entry of presetsRaw.items) {
-      const parsed = parsePresetItem(entry)
-      expect(parsed).toBeDefined()
-      // Legacy disk entries without ecoCategory must not have ecoCategory injected
-      expect(parsed!.ecoCategory).toBeUndefined()
-      const eco = inferSavedPresetEcoCategory(parsed!)
-      expect(isValidEcoCategory(eco)).toBe(true)
+  it('parses legacy preset and scene records without changing their saved data', () => {
+    const records = {
+      preset: { id: 'legacy-lotus', scope: 'tree', payload: presetSpec('lotus-stemmed') },
+      emptyScene: { id: 'legacy-empty-scene', scene: blankAssemblyScene() },
+      birchScene: { id: 'legacy-birch-meadow', scene: buildBirchMeadowCase() },
     }
+    const originalRecords = structuredClone(records)
 
-    const scenesRaw = JSON.parse(fs.readFileSync(scenesPath, 'utf8')) as { items: unknown[] }
-    expect(scenesRaw.items).toHaveLength(4)
-    for (const entry of scenesRaw.items) {
-      const parsed = parseSavedAssemblyScene(entry)
-      expect(parsed).toBeDefined()
-      const reparsed = parseAssemblyScene(parsed!.scene)
-      expect(reparsed.items.length).toBe(parsed!.scene.items.length)
-      const cats = inferAssemblyCaseEcoCategories(parsed!.scene)
-      expect(cats.length).toBeGreaterThan(0)
-    }
+    const parsedPreset = parsePresetItem(records.preset)
+    expect(parsedPreset).toBeDefined()
+    expect(parsedPreset!.ecoCategory).toBeUndefined()
+    expect(inferSavedPresetEcoCategory(parsedPreset!)).toBe('aquatic')
+
+    const emptyScene = parseSavedAssemblyScene(records.emptyScene)
+    expect(emptyScene?.scene.items).toEqual([])
+    expect(inferAssemblyCaseEcoCategories(emptyScene!.scene)).toEqual([])
+
+    const birchScene = parseSavedAssemblyScene(records.birchScene)
+    expect(birchScene?.scene.items).toHaveLength(records.birchScene.scene.items.length)
+    expect(inferAssemblyCaseEcoCategories(birchScene!.scene)).toEqual(['forest', 'terrestrial', 'rock'])
+    expect(parseAssemblyScene(birchScene!.scene).items).toHaveLength(birchScene!.scene.items.length)
+
+    expect(records).toEqual(originalRecords)
   })
 
   it('exposes additive ecoCategory in MCP tree_list_presets and scene_inspect with fallback guards', async () => {
