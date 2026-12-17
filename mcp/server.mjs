@@ -4,6 +4,7 @@
 // and auto-launches Vegetation Studio on demand if it is not already running!
 import { spawn, spawnSync } from 'node:child_process'
 import fs from 'node:fs'
+import { resolveElectronExecutable } from './electron-runtime.mjs'
 import http from 'node:http'
 import os from 'node:os'
 import path from 'node:path'
@@ -13,32 +14,7 @@ import { handleMcpJsonRpc } from './tools.mjs'
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const PROJECT_ROOT = path.resolve(__dirname, '..')
 
-export function resolveElectronExecutable(projectRoot = PROJECT_ROOT) {
-  const electronPkgDir = path.join(projectRoot, 'node_modules', 'electron')
-  const pathTxt = path.join(electronPkgDir, 'path.txt')
-  if (fs.existsSync(pathTxt)) {
-    const rel = fs.readFileSync(pathTxt, 'utf8').trim()
-    if (rel) {
-      const candidate = process.env.ELECTRON_OVERRIDE_DIST_PATH
-        ? path.join(process.env.ELECTRON_OVERRIDE_DIST_PATH, rel)
-        : path.join(electronPkgDir, 'dist', rel)
-      if (fs.existsSync(candidate)) return { command: candidate, argsPrefix: [] }
-    }
-  }
-  const directExe = path.join(
-    electronPkgDir,
-    'dist',
-    process.platform === 'win32' ? 'electron.exe' : 'electron',
-  )
-  if (fs.existsSync(directExe)) return { command: directExe, argsPrefix: [] }
-  const cliJs = path.join(electronPkgDir, 'cli.js')
-  if (fs.existsSync(cliJs)) return { command: process.execPath, argsPrefix: [cliJs] }
-  if (process.platform !== 'win32') {
-    const bin = path.join(projectRoot, 'node_modules', '.bin', 'electron')
-    if (fs.existsSync(bin)) return { command: bin, argsPrefix: [] }
-  }
-  return null
-}
+export { resolveElectronExecutable }
 
 export function killProcessTree(child) {
   if (!child || child.exitCode !== null || child.killed) return
@@ -185,9 +161,6 @@ async function launchDesktopApp() {
       })
     } else {
       const electronLaunch = resolveElectronExecutable(PROJECT_ROOT)
-      if (!electronLaunch) {
-        throw new Error('Vegetation Studio desktop app is not running and Electron executable was not found.')
-      }
       const mainEntry = path.join(PROJECT_ROOT, 'electron', 'main.mjs')
       child = spawn(
         electronLaunch.command,

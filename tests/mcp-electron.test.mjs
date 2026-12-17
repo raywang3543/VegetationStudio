@@ -460,10 +460,12 @@ describe('Electron Dual-Mode Server & MCP Protocol', () => {
       const spacedRoot = path.join(tmp, 'My Vegetation Studio (v2)')
       fs.mkdirSync(path.join(spacedRoot, 'node_modules', 'vite', 'bin'), { recursive: true })
       fs.writeFileSync(path.join(spacedRoot, 'node_modules', 'vite', 'bin', 'vite.js'), '// mock vite\n')
-      fs.mkdirSync(path.join(spacedRoot, 'node_modules', 'electron', 'dist'), { recursive: true })
-      const exeName = process.platform === 'win32' ? 'electron.exe' : 'electron'
-      fs.writeFileSync(path.join(spacedRoot, 'node_modules', 'electron', 'path.txt'), exeName)
-      fs.writeFileSync(path.join(spacedRoot, 'node_modules', 'electron', 'dist', exeName), 'stub')
+      const electronPkg = path.join(spacedRoot, 'node_modules', 'electron')
+      fs.mkdirSync(electronPkg, { recursive: true })
+      expect(() => resolveDevElectron(spacedRoot)).toThrow('pnpm install')
+      const exe = path.join(spacedRoot, '.electron', '45.6.1', 'test', 'electron')
+      fs.writeFileSync(path.join(electronPkg, 'shared-runtime.cjs'), '// patched package')
+      fs.writeFileSync(path.join(electronPkg, 'index.js'), 'module.exports = ' + JSON.stringify(exe))
 
       const viteLaunch = resolveViteCommand(spacedRoot)
       expect(viteLaunch.command).toBe(process.execPath)
@@ -471,7 +473,7 @@ describe('Electron Dual-Mode Server & MCP Protocol', () => {
 
       const devElec = resolveDevElectron(spacedRoot)
       const mcpElec = resolveMcpElectron(spacedRoot)
-      expect(devElec.command).toMatch(/electron(\.exe)?$/i)
+      expect(devElec.command).toBe(exe)
       expect(devElec.command).not.toMatch(/\.cmd$/i)
       expect(mcpElec?.command).toBe(devElec.command)
 

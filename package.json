@@ -6,6 +6,7 @@
   "type": "module",
   "main": "electron/main.mjs",
   "scripts": {
+    "client": "pnpm run electron",
     "dev": "vite --host 127.0.0.1",
     "build": "tsc --noEmit && vite build",
     "test": "vitest run --maxWorkers=2 --testTimeout=30000",
@@ -92,6 +93,9 @@
   },
   "packageManager": "pnpm@10.30.1",
   "pnpm": {
+    "patchedDependencies": {
+      "electron@45.6.1": "patches/electron.patch"
+    },
     "onlyBuiltDependencies": [
       "electron-winstaller"
     ]
