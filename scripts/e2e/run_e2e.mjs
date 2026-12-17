@@ -92,7 +92,7 @@ Options:
   --headed                Launch visible browser/Electron window
   --exe[=<path>]          Run against packaged Vegetation Studio.exe with isolated VEG_DATA_DIR
   --url=<url>             Attach to already-running server URL
-  --build                 Run npm run build before testing
+  --build                 Run pnpm run build before testing
   --seed-data             Seed temp dataDir read-only from user-presets/ & user-textures/ (default)
   --no-seed-data          Start with empty temp dataDir
   --blender               Enable Blender 4.2.0 Cycles GLB verification if available
@@ -359,11 +359,15 @@ async function main() {
 
   const distDir = path.join(REPO_ROOT, 'dist')
   if (!opts.url && !opts.exe && (opts.build || !fs.existsSync(distDir))) {
-    if (!opts.json) console.log('Building frontend (`npm run build`)...')
-    const npmCmd = process.platform === 'win32' ? 'npm.cmd' : 'npm'
-    const buildRes = await spawnAsync(npmCmd, ['run', 'build'], { streamOutput: !opts.json })
+    if (!opts.json) console.log('Building frontend (`pnpm run build`)...')
+    const windows = process.platform === 'win32'
+    const buildRes = await spawnAsync(
+      windows ? 'cmd.exe' : 'pnpm',
+      windows ? ['/d', '/c', 'pnpm run build'] : ['run', 'build'],
+      { streamOutput: !opts.json },
+    )
     if (buildRes.code !== 0) {
-      console.error('npm run build failed:', buildRes.stderr)
+      console.error('pnpm run build failed:', buildRes.stderr)
       process.exit(buildRes.code)
     }
   }

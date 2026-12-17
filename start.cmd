@@ -10,18 +10,15 @@ if "%~1"=="/?" goto usage
 
 where /q node.exe
 if errorlevel 1 goto missing
-where /q npm.cmd
+where /q pnpm
 if errorlevel 1 goto missing
 
-if not exist "node_modules\.bin\vite.cmd" (
-  echo [1/2] 首次运行，正在安装依赖...
-  if exist "package-lock.json" (
-    call npm ci
-  ) else (
-    call npm install
-  )
-  if errorlevel 1 goto fail
-)
+if not exist "node_modules\.modules.yaml" goto install
+if exist "node_modules\.bin\vite.cmd" goto launch
+:install
+call pnpm install --frozen-lockfile --prod=false
+if errorlevel 1 goto fail
+:launch
 
 set "ENTRY=/broadleaf.html"
 set "MODE_NAME=经典工作台 · Vegetation Studio v2"
@@ -58,12 +55,12 @@ echo   按 Ctrl+C 可停止本地服务。
 echo.
 
 if /i "%STUDIO_DRY_RUN%"=="1" (
-  echo [DRY_RUN] npm run dev -- --port %STUDIO_PORT% --strictPort --open "%ENTRY%"
+  echo [DRY_RUN] pnpm run dev --port %STUDIO_PORT% --strictPort --open "%ENTRY%"
   popd
   exit /b 0
 )
 
-call npm run dev -- --port %STUDIO_PORT% --strictPort --open "%ENTRY%"
+call pnpm run dev --port %STUDIO_PORT% --strictPort --open "%ENTRY%"
 if errorlevel 1 goto fail
 popd
 exit /b 0
@@ -95,7 +92,7 @@ pause
 exit /b 1
 
 :missing
-echo 未检测到 Node.js 或 npm，请先安装 Node.js 20/22 LTS。
+echo 未检测到 Node.js 或 pnpm，请先安装 Node.js 24 和 pnpm 10.30.1。
 goto stop
 
 :fail

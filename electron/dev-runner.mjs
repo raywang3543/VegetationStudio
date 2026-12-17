@@ -19,7 +19,7 @@ export function resolveViteCommand(projectRoot = ROOT) {
     const bin = path.join(projectRoot, 'node_modules', '.bin', 'vite')
     if (fs.existsSync(bin)) return { command: bin, argsPrefix: [] }
   }
-  throw new Error(`Vite CLI not found at ${viteJs}. Run npm install first.`)
+  throw new Error(`Vite CLI not found at ${viteJs}. Run pnpm install --frozen-lockfile first.`)
 }
 
 export function resolveElectronExecutable(projectRoot = ROOT) {
@@ -46,7 +46,7 @@ export function resolveElectronExecutable(projectRoot = ROOT) {
     const bin = path.join(projectRoot, 'node_modules', '.bin', 'electron')
     if (fs.existsSync(bin)) return { command: bin, argsPrefix: [] }
   }
-  throw new Error(`Electron executable not found under ${electronPkgDir}. Run npm install first.`)
+  throw new Error(`Electron executable not found under ${electronPkgDir}. Run pnpm install --frozen-lockfile first.`)
 }
 
 export function killProcessTree(child) {

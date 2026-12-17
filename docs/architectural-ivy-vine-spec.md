@@ -309,6 +309,6 @@ All 3 workers can implement in parallel with **zero file conflicts** because eve
 | **`facade-ui`** | • `src/tree/vine-wall.ts`<br>• `src/tree/vine-host.ts`<br>• `src/studio/panel.ts`<br>• `src/studio/main.ts`<br>• `src/assembly/spec.ts`<br>• `src/assembly/builder.ts`<br>• `src/assembly/showcases.ts`<br>• `src/assembly/main.ts`<br>• `tests/assembly.test.ts` | Build `buildTimberFacadeHost()` (plaster gable, walnut half-timbers & knee-braces, overhanging terracotta roof, recessed Gothic arched window) while keeping `buildVineWallHost()` untouched; wire `'timber-facade'` preview host, Tree Studio vine controls, Scene Assembly `WallHostStyle`, `vine-manor-facade` 6th showcase case, and update `tests/assembly.test.ts` (`builtInAssemblyCases` length `6` + `vine-manor-facade` build & GLB export test). |
 
 ### Integration Verification Gate (Post-Stage 3)
-1. `npx tsc --noEmit` — zero type errors across all 3 worker slices.
-2. `npx vitest run tests/vine.test.ts tests/ecology.test.ts tests/assembly.test.ts tests/presets.test.ts` — 100% pass.
+1. `pnpm exec tsc --noEmit` — zero type errors across all 3 worker slices.
+2. `pnpm exec vitest run tests/vine.test.ts tests/ecology.test.ts tests/assembly.test.ts tests/presets.test.ts` — 100% pass.
 3. Visual verification in live Studio (Tree Studio on `vine-architectural-ivy`, `vine-gable-drape`, `vine-wall-creeper` + Scene Assembly on `vine-manor-facade`) confirming multi-lobed ivy sprigs, 3-layer wall relief, Gothic window arch-framing, warm amber crown buds, zero black card facets, and zero alpha edge halos.

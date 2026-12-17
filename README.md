@@ -9,7 +9,7 @@
 > - **[打开 3D 画线造树工作台（Sketch Studio）](https://koerye.github.io/foliage-mass-prototype/sketch.html)** — 三层 3D 磁吸画笔随手画枝即成树，直通风格化叶卡、微风与 Blender 一键桥接
 > - **[查看版本更新日志（CHANGELOG.md）](./CHANGELOG.md)** — 最新 `v1.2.0` 完整变更与功能清单
 >
-> 💡 **本地运行 & 桌面版**：仓库内置作者精修的 **默认树木预设覆盖**、**个人预设库与场景案例**（`user-presets/`）及 **程序贴图库**（`user-textures/library.json`），支持 Web（`npm run dev`）、Electron 桌面双模版（`npm run electron` / `npm run dist:win`）、Blender 一键桥接与 **31 个内置 MCP 工具**（`npm run mcp`）。
+> 💡 **本地运行 & 桌面版**：仓库内置作者精修的 **默认树木预设覆盖**、**个人预设库与场景案例**（`user-presets/`）及 **程序贴图库**（`user-textures/library.json`），支持 Web（`pnpm run dev`）、Electron 桌面双模版（`pnpm run electron` / `pnpm run dist:win`）、Blender 一键桥接与 **31 个内置 MCP 工具**（`pnpm run mcp`）。
 
 一个基于 **TypeScript + Three.js + WebGL 2 + Vite + Electron** 构建的实时程序化 3D 植被、岩石与场景组装创作工作台，面向游戏与风格化三维场景的资产生产。
 
@@ -67,7 +67,7 @@
 
 ### 7. Scene Studio 场景组装、Electron 桌面端 + MCP 与工程级多格式导出
 - **场景组装工作台（`/scene.html`）**：自由摆放无限树木/花草/石头/AI 多部件场景，**双向直连树木工作台资产库**（`★ 我的库` + `🌳 树木资产库` 含自定义贴图与跨页热同步、支持选中植物一键存回树木预设库）；内置 UE 风格植被刷草笔刷、手绘地形材质笔刷（RVT 草色/法线实时融合）、远景自动 `THREE.LOD` 与参考图卷帘对比。
-- **Electron 桌面双模壳 & 内置 MCP 服务端**：支持热更新开发（`npm run electron:dev`）、一键打包 Windows 便携 `.exe`（`npm run dist:win`）与 23 个结构化 MCP 工具（`npm run mcp`），可直接由 AI 代理实时建树、调参、组装场景与截屏验收。
+- **Electron 桌面双模壳 & 内置 MCP 服务端**：支持热更新开发（`pnpm run electron:dev`）、一键打包 Windows 便携 `.exe`（`pnpm run dist:win`）与 31 个结构化 MCP 工具（`pnpm run mcp`），可直接由 AI 代理实时建树、调参、组装场景与截屏验收。
 - **全状态保存替换默认预设 & 多格式导出**：
   - 支持 **GLB 合并/拆分**、**拆分 `glTF + textures/*.png`**、**标准二进制 `FBX 7.4 + textures/*.png`**、**一键 `LOD0~LOD3.zip`** 及四工作台统一 **透明底 PNG**；
   - 支持默认程序化树皮自动烘焙 BaseColor + Normal PNG、实体 3D 草可选烘焙渐变贴图、独立 Worker 高模雕刻法线 + Cavity AO 烘焙（OpenGL/DirectX）与 `UV1 / TEXCOORD_1` 风动权重。
@@ -124,13 +124,14 @@ scene.add(hemisphere, gltf.scene)
 
 ### 环境要求
 - **Node.js** `20.19+` 或 `22.12+`
+- **pnpm** `10.30.1`
 - 支持 **WebGL 2** 的现代浏览器（Chrome / Edge / Firefox）
 
 ### 安装与启动
 
 ```bash
-npm install
-npm run dev
+pnpm install --frozen-lockfile
+pnpm run dev
 ```
 
 启动后打开浏览器访问终端输出的地址（默认 `http://127.0.0.1:7005`）：
@@ -156,14 +157,14 @@ start.cmd rock       :: 启动风格化石头工作台 (/rock.html)
 
 ```bash
 # TypeScript 类型检查 + Vite 生产构建
-npm run build
+pnpm run build
 
 # 运行 Vitest 单元测试套件（27 个测试文件 / 349 项）
-npm test
+pnpm test
 
 # 启动 Electron 桌面端 / 打包 Windows 便携版 EXE
-npm run electron
-npm run dist:win
+pnpm run electron
+pnpm run dist:win
 ```
 
 > 可选：如需运行 Python Playwright 浏览器视觉自动化检查（`tests/*_browser.py`），需本地安装 Chrome 以及 Python 的 `playwright` 与 `Pillow`。

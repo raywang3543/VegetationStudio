@@ -16,15 +16,17 @@ exit /b %rc%
 
 :web
 pushd "%~dp0" || exit /b 1
-if not exist "node_modules\.bin\vite.cmd" (
-    call npm ci
-    if errorlevel 1 goto failed
-)
+if not exist "node_modules\.modules.yaml" goto install
+if exist "node_modules\.bin\vite.cmd" goto launch
+:install
+call pnpm install --frozen-lockfile --prod=false
+if errorlevel 1 goto failed
+:launch
 if not exist "dist\index.html" (
-    call npm run build
+    call pnpm run build
     if errorlevel 1 goto failed
 )
-call npm run preview -- --port 7006 --strictPort
+call pnpm run preview --port 7006 --strictPort
 set "rc=%errorlevel%"
 popd
 exit /b %rc%

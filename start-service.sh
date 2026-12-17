@@ -5,10 +5,13 @@ CDPATH='' cd -- "$(dirname -- "${BASH_SOURCE[0]}")"
 
 case "${1:-web}" in
   web)
-    if [[ ! -f dist/index.html ]]; then
-      npm run build
+    if [[ ! -f node_modules/.modules.yaml || ! -x node_modules/.bin/vite ]]; then
+      pnpm install --frozen-lockfile --prod=false
     fi
-    exec npm run preview -- --port 7006 --strictPort
+    if [[ ! -f dist/index.html ]]; then
+      pnpm run build
+    fi
+    exec pnpm run preview --port 7006 --strictPort
     ;;
   mcp)
     shift
