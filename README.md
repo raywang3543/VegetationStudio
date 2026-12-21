@@ -1,82 +1,84 @@
 # Vegetation Studio & Rock Studio (`foliage-mass-prototype`)
 
-> **在线体验（GitHub Pages）**：
-> - **[打开经典树木工作台（主入口）](https://koerye.github.io/foliage-mass-prototype/)** — 全品类程序化植被（含竹子/荷花/羽叶林木/卧枝盆景）、树干雕刻、SpeedTree 枝干/树叶/法线编辑、贴图节点工坊 v2、LOD 与 GLB/FBX 导出
-> - **[打开场景组装工作台（Scene Studio）](https://koerye.github.io/foliage-mass-prototype/scene.html)** — 自由摆放无限资产、直连树木工作台资产库、UE 风格刷草与地形材质笔刷（RVT 联动）、远景 LOD 与透明底抠图
-> - **[打开 AI 模式（丢图生成 & 案例库）](https://koerye.github.io/foliage-mass-prototype/ai.html)** — 面向 Agent / 拖图自动拆解多部件植物、抠图画笔、案例库与整体/单体编辑
-> - **[打开风格化石头工作台（Rock Studio）](https://koerye.github.io/foliage-mass-prototype/rock.html)** — 三层地质切面雕刻、路线 C2 显式布尔 512 PBR、厚涂 & 赛璐璐双着色风格与 GLB 导出
-> - **[打开粘土植物工作台（Clay Studio）](https://koerye.github.io/foliage-mass-prototype/clay.html)** — 23 套纯 3D 哑光软陶粘土预设 + 4 套零代码蓝图物种、70 项正交参数、3D 视口云团/分枝/积木编辑、水密保型 QEM 实时减面/LOD 与 `LOD0~LOD3.zip` 导出
-> - **[打开 3D 画线造树工作台（Sketch Studio）](https://koerye.github.io/foliage-mass-prototype/sketch.html)** — 三层 3D 磁吸画笔随手画枝即成树，直通风格化叶卡、微风与 Blender 一键桥接
-> - **[查看版本更新日志（CHANGELOG.md）](./CHANGELOG.md)** — 最新 `v1.2.0` 完整变更与功能清单
+[简体中文](README.zh-CN.md)
+
+> **Try it online (GitHub Pages)**
+> - **[Classic Tree Studio (main entry)](https://koerye.github.io/foliage-mass-prototype/)** — Generate vegetation including bamboo, lotus, feathery trees, and low-branch bonsai. Sculpt trunks, edit branches, leaves, and normals with SpeedTree-style tools, use Texture Workshop v2, manage LODs, and export GLB/FBX.
+> - **[Scene Studio](https://koerye.github.io/foliage-mass-prototype/scene.html)** — Place unlimited assets from the connected tree library. Paint grass and terrain materials with Unreal-style brushes linked through RVT, set distant LODs, and capture transparent cutouts.
+> - **[AI mode and gallery](https://koerye.github.io/foliage-mass-prototype/ai.html)** — Drop an image to extract a multipart plant. Use agent tools, a cutout brush, the gallery, and whole-plant or individual part editing.
+> - **[Rock Studio](https://koerye.github.io/foliage-mass-prototype/rock.html)** — Sculpt three layers of geological facets. Use the C2 explicit Boolean workflow with 512 PBR, choose painterly or cel shading, and export GLB.
+> - **[Clay Studio](https://koerye.github.io/foliage-mass-prototype/clay.html)** — Explore 23 fully 3D matte polymer-clay presets, four no-code blueprint species, and 70 independent controls. Edit clusters, branches, and blocks in 3D. Use watertight, shape-preserving QEM simplification for real-time LODs and export `LOD0~LOD3.zip`.
+> - **[Sketch Studio](https://koerye.github.io/foliage-mass-prototype/sketch.html)** — Draw branches with a three-layer snapping brush to build trees in 3D. Add stylized leaf cards and wind, then send the result to Blender with one click.
+> - **[Changelog (CHANGELOG.md)](./CHANGELOG.md)** — Full list of changes and features in `v1.2.0`.
 >
-> 💡 **本地运行 & 桌面版**：仓库内置作者精修的 **默认树木预设覆盖**、**个人预设库与场景案例**（`user-presets/`）及 **程序贴图库**（`user-textures/library.json`），支持 Web（`pnpm run dev`）、Electron 桌面双模版（`pnpm run electron` / `pnpm run dist:win`）、Blender 一键桥接与 **31 个内置 MCP 工具**（`pnpm run mcp`）。
+> 💡 **Local and desktop use.** The repository includes the author's **customized default tree presets**, **personal preset library and sample scenes** (`user-presets/`), and **procedural texture library** (`user-textures/library.json`). Use the web app (`pnpm run dev`), the dual-mode Electron client (`pnpm run electron` / `pnpm run dist:win`), the one-click Blender bridge, or the **31 built-in MCP tools** (`pnpm run mcp`).
 
-一个基于 **TypeScript + Three.js + WebGL 2 + Vite + Electron** 构建的实时程序化 3D 植被、岩石与场景组装创作工作台，面向游戏与风格化三维场景的资产生产。
-
----
-
-## 效果预览
-
-| 多树种与风格化叶型总览 | AI 案例 · 盘曲古樱 |
-| :---: | :---: |
-| ![多树种与风格化叶型总览](docs/images/presets-and-styles.png) | ![盘曲古樱](docs/images/sakura-twist.png) |
-
-| 树干褶皱雕刻 & 一级枝口无缝焊接 | 贴图节点工坊 v2 · 参考图卷帘对比 & 复刻 |
-| :---: | :---: |
-| ![树干褶皱雕刻](docs/images/wood-sculpt-v3.png) | ![贴图节点工坊 v2](docs/images/texgraph-v2.png) |
-
-| 全新 Rock Studio · 风格化石头工作台 | 6 项硬核 GLB 导出（高模法线+AO / UV1 风动） |
-| :---: | :---: |
-| ![Rock Studio 风格化石头工作台](docs/images/rock-studio.png) | ![GLB 导出设置](docs/images/glb-export-options.png) |
-
-| SpeedTree 风格 3D 枝干节点编辑 | 案例库 · 繁花绿灌木丛 |
-| :---: | :---: |
-| ![SpeedTree 风格枝干节点编辑](docs/images/speedtree-node-edit.png) | ![繁花绿灌木丛](docs/images/flowering-bush.png) |
+A real-time studio for creating procedural 3D vegetation and rocks and assembling scenes for games and stylized 3D environments. Built with **TypeScript, Three.js, WebGL 2, Vite, and Electron**.
 
 ---
 
-## 核心功能
+## Preview
 
-### 1. 多品类程序化植被生成 & 多排布花丛
-- **阔叶 / 观赏树**：多级分叉骨架、底冠露枝负空间（`canopyLift`）、云片冠层压平（`padFlatten`）、扭棱古干与贴地露根；内置圆冠、舒展、羽叶高冠树（`feathery` 细腻微叶卡）、卧枝云片盆景、樱花盆景、红枫绯秋、垂柳轻丝、仙韵祈愿古树、绞缠枯树、扭纹古干等预设。
-- **竹子 / 荷花 / 针叶 / 棕榈 / 灌木 / 实体 3D 草叶 / 蕨类**：束腰双唇竹节与 V 折掌状叶扇竹丛（写实/Q 版）、挺水/浮叶荷花、松树折叠面片、带节环与椰果簇的棕榈、无贴图纯几何实体 3D 草叶。
-- **独立花丛模板（带杆 / 纯花）**：带植物杆模式自带植物学 Alpha 茎叶贴图槽，支持一键切换**球形圆丘 / 方形 / 长条花带 / 环形 / 列阵**等多种分布排布。
+| Tree species and stylized leaf shapes | AI example · Twisted ancient cherry |
+| :---: | :---: |
+| ![Tree species and stylized leaf shapes](docs/images/presets-and-styles.png) | ![Twisted ancient cherry](docs/images/sakura-twist.png) |
 
-### 2. 树干高质感褶皱雕刻 v3 & 感知 HSL 实时换色
-- **树干雕刻与单流形无缝焊接**：锚定宽脊、一体连续板根、弯肘局部挤压褶皱、跨圆柱 UV 缝无缝单流形一级枝口焊接与抗混叠流场 UV；拖动雕刻/树皮参数仅原地局部重建木质几何（提速 ~8×）。
-- **所见即所得感知换色**：针对彩色手绘叶贴图与自定义树皮贴图提供感知 HSL 色相映射，拉动内外叶色与树皮色调所见即所得、不发灰发脏。
-- **3D 世界空间朝上青苔**：按世界法线与根沟积苔实时渲染厚涂青苔（`0 ms` GPU 实时滑块）。
+| Sculpted trunk folds and seamless primary branch joints | Texture Workshop v2 · Reference wipe and reconstruction |
+| :---: | :---: |
+| ![Sculpted trunk folds](docs/images/wood-sculpt-v3.png) | ![Texture Workshop v2](docs/images/texgraph-v2.png) |
 
-### 3. SpeedTree 风格节点编辑、3D 树叶直接编辑与自定义法线
-- **树冠竖向轮廓曲线 & 全局枝条位移**：交互式镜像 SVG 曲线编辑器（默认 / 花瓶收腰 / 宝塔层级 / 伞盖宽顶 + 5 点实时拖拽），支持全局枝条起始高度、方位旋转与 XYZ 空间位移。
-- **SpeedTree 风格枝干节点模式**：3D 视口直接点选主干/主枝/侧枝，使用金色长度柄、同心仰角弧与 4 点 3D 样条塑形，支持**拖动绿色根点沿树干上下滑动（或 `Shift+拖拽` 自由 3D 偏移）**、单枝去叶、级联修剪（`Delete`）与 30 步撤销（`Ctrl+Z`）。
-- **🍃 树叶直接编辑（3D 补叶簇 + 树冠笔刷）**：支持点击枝干/树冠种植可 3D 拖拽的补叶簇（半径/压扁/密度/叶大小/局部染色），并提供 **增密 / 疏剪 / 放大缩小 / 局部染色 / 擦除** 5 款 3D 笔刷，全面兼容撤销、JSON、LOD 与 GLB/FBX 导出。
-- **树叶自定义法线编辑（Normal Transfer + 3D 笔刷）**：支持 6 种法线投射模式、拖拽 3D 青色投射球心、树冠表面 3D 梳向/提亮/球凸/平滑笔刷与 RGB 法线实时检视，导出 GLB 100% 保留自定义 `NORMAL`。
+| Rock Studio · Stylized rocks | Six GLB export options including high-poly normals, AO, and UV1 wind |
+| :---: | :---: |
+| ![Rock Studio](docs/images/rock-studio.png) | ![GLB export settings](docs/images/glb-export-options.png) |
 
-### 4. Substance 风格贴图节点工坊 v2 & 实时贴图库
-- **独立 Web Worker 60fps 节点图引擎**：支持树皮/噪声/叶片/花朵/扭曲/曲率 AO/色板映射/描边等节点与 1:1 矢量自由构图拖拽（`Vector Layout`），支持任意 `N×M` 与 **8 区非对称橡叶图集（`Atlas Compose`）**，全通道 PBR（`BaseColor / Normal / Height / Roughness`）实时同步 3D 树木并落盘至 `user-textures/library.json`。
-- **参考图对照器 & AI 自动复刻**：支持导入参考图进行**卷帘（Wipe）/ 半透明叠加 / 差异热力图 / 原像素吸管**比对，一键「✨分析初稿 → ⚡自动寻优」将参考图拆解为可编辑节点图并同步上树。
+| SpeedTree-style 3D branch editing | Gallery · Flowering green shrubs |
+| :---: | :---: |
+| ![SpeedTree-style branch editing](docs/images/speedtree-node-edit.png) | ![Flowering green shrubs](docs/images/flowering-bush.png) |
 
-### 5. AI 模式（面向 Agent · 丢图自动生成多部件植物）
-- **零依赖内置图像解析 + Agent Schema/JSON 接口**：把参考图和源码发给 DeepSeek / Codex 等 Agent 平台即可调用底层参数生成 3D 植物；也可直接将图片拖入空白画布自动拆解多部件、使用抠图画笔修补。
-- **整体同步 / 单体隔离双模式 & 案例库**：默认整体同步联动调色、光影与整树 LOD；开启节点编辑后可单部件独立调参、改位姿与贴图覆写；内置成品案例库支持悬停实时 3D 预览、收藏与管理。
+---
 
-### 6. 全新 Rock Studio · 风格化石头工作台（`/rock.html`）
-- **三层地质切面多面体裁切 + 面加权法线**：闭合凸多面体 + 跨倒角连续法线（零破缝），内置**厚涂风格化**（顶部沙/青苔/积雪覆层 + 棱角干扫）与**赛璐璐简面**（4 阶硬朗明暗 + 断续高光线）双着色模式。
-- **6 套即用预设**：沙顶切面岩、赛璐璐简面石、凿面碎棱岩、宽厚平棱巨石、森林青苔磐石、自然石堆组合，支持成品 / 灰模 / 线框切换、随机石形、JSON 读写与 GLB 导出。
+## Core features
 
-### 7. Scene Studio 场景组装、Electron 桌面端 + MCP 与工程级多格式导出
-- **场景组装工作台（`/scene.html`）**：自由摆放无限树木/花草/石头/AI 多部件场景，**双向直连树木工作台资产库**（`★ 我的库` + `🌳 树木资产库` 含自定义贴图与跨页热同步、支持选中植物一键存回树木预设库）；内置 UE 风格植被刷草笔刷、手绘地形材质笔刷（RVT 草色/法线实时融合）、远景自动 `THREE.LOD` 与参考图卷帘对比。
-- **Electron 桌面双模壳 & 内置 MCP 服务端**：支持热更新开发（`pnpm run electron:dev`）、一键打包 Windows 便携 `.exe`（`pnpm run dist:win`）与 31 个结构化 MCP 工具（`pnpm run mcp`），可直接由 AI 代理实时建树、调参、组装场景与截屏验收。
-- **全状态保存替换默认预设 & 多格式导出**：
-  - 支持 **GLB 合并/拆分**、**拆分 `glTF + textures/*.png`**、**标准二进制 `FBX 7.4 + textures/*.png`**、**一键 `LOD0~LOD3.zip`** 及四工作台统一 **透明底 PNG**；
-  - 支持默认程序化树皮自动烘焙 BaseColor + Normal PNG、实体 3D 草可选烘焙渐变贴图、独立 Worker 高模雕刻法线 + Cavity AO 烘焙（OpenGL/DirectX）与 `UV1 / TEXCOORD_1` 风动权重。
+### 1. Procedural vegetation and flower bed layouts
+- **Broadleaf and ornamental trees.** Generate branching skeletons with multiple levels, open space beneath the canopy (`canopyLift`), flattened foliage pads (`padFlatten`), twisted ridges, and exposed roots. Presets include rounded and spreading crowns, tall feathery trees (`feathery` with fine leaf cards), low-branch cloud bonsai, cherry bonsai, autumn red maple, weeping willow, an ancient wishing tree, tangled deadwood, and twisted old trunks.
+- **Bamboo, lotus, conifers, palms, shrubs, solid 3D grass, and ferns.** Options include realistic or cartoon bamboo with tapered double-rimmed joints and V-fold leaf fans, emergent and floating lotus leaves, folded pine cards, palms with growth rings and clusters of coconuts, and solid grass blades made entirely from geometry.
+- **Standalone flower beds with or without stems.** Stem mode includes an alpha texture slot for botanical stems and leaves. Switch between **mounds, squares, strips, rings, and arrays** with a click.
 
-### 在 Three.js 中加载场景和光照
+### 2. Trunk sculpting v3 and real-time perceptual HSL adjustments
+- **Trunk sculpting and seamless manifold joints.** Features include anchored ridges, continuous buttress roots, compression folds at bends, seamless primary branch welds across cylindrical UV seams, and antialiased flow-field UVs. Adjusting bark or sculpting parameters rebuilds only the affected wood geometry in place for roughly 8× faster updates.
+- **Live perceptual recoloring.** Perceptual HSL hue mapping for hand-painted leaves and custom bark textures lets you adjust inner foliage, outer foliage, and bark colors while keeping them clear and saturated.
+- **Upward-facing moss in world space.** Render painterly moss in real time based on world-space normals and root grooves, with a `0 ms` GPU slider response.
 
-在 **场景组装 → 导出 GLB** 保持 **同时导出 Three.js 光照 JSON** 勾选。桌面版会将 GLB 和同名的 `.lighting.json` 保存到同一文件夹，浏览器会下载一个包含两者的 ZIP。使用 MCP 时，调用 `scene_export_glb` 并传入 `includeLighting: true`，返回的 `lightingPath` 指向与 GLB 相邻的 JSON。
+### 3. SpeedTree-style nodes, direct 3D leaf editing, and custom normals
+- **Canopy profile and global branch offsets.** Shape a mirrored SVG curve with five draggable points and default, vase, pagoda, or wide umbrella presets. Adjust starting height, azimuth, and XYZ offsets for all branches.
+- **SpeedTree-style branch nodes.** Select the trunk, primary branches, or side branches in 3D. Shape them with gold length handles, concentric elevation arcs, and four-point 3D splines. **Drag the green root along the trunk or use `Shift+drag` for free 3D offsets.** Remove leaves from one branch, prune a subtree (`Delete`), or undo up to 30 steps (`Ctrl+Z`).
+- **🍃 Direct leaf editing.** Click a branch or canopy to add a draggable 3D leaf cluster. Adjust radius, flattening, density, leaf size, and local tint. Five 3D brushes **add density, thin, resize, tint, or erase**. Edits work with undo, JSON, LOD, and GLB/FBX export.
+- **Custom leaf normals with Normal Transfer and 3D brushes.** Choose from six projection modes and drag the cyan projection center in 3D. Comb, brighten, bulge, or smooth the canopy surface and inspect RGB normals live. GLB exports preserve all custom `NORMAL` values.
 
-`GLTFLoader` 加载 GLB。项目用 `fetch` 读取光照文件，再按字段重建 Three.js 灯光。下例假定 `scene` 和 `renderer` 已创建，并使用文件内 `threeRevision` 对应的 Three.js 版本。灯位和目标是世界坐标，颜色使用 sRGB 十六进制。
+### 4. Substance-style Texture Workshop v2 and live texture library
+- **60 fps node graph in a dedicated Web Worker.** Combine bark, noise, leaf, flower, distortion, curvature AO, palette mapping, and outline nodes. Drag vector elements at 1:1 scale (`Vector Layout`). Build arbitrary `N×M` atlases or **asymmetric eight-region oak leaf atlases (`Atlas Compose`)**. All PBR channels (`BaseColor / Normal / Height / Roughness`) update the tree live and persist in `user-textures/library.json`.
+- **Reference comparison and AI reconstruction.** Compare an imported image using a **wipe, translucent overlay, difference heatmap, or source-pixel eyedropper**. Choose ✨ Analyze Draft → ⚡ Auto Optimize to turn the reference into an editable graph and apply it to the tree.
+
+### 5. AI mode for agents and image-based multipart plant generation
+- **Built-in image analysis with no dependencies and a schema/JSON interface for agents.** Give a reference image and source code to an agent such as DeepSeek or Codex to generate a 3D plant from the underlying parameters. Alternatively, drop the image onto a blank canvas to extract parts automatically and refine them with the cutout brush.
+- **Whole-plant synchronization, isolated editing, and gallery.** By default, color, lighting, and LOD changes apply to the whole tree. Enable node editing to adjust individual parameters, poses, and texture overrides. Browse the gallery with live 3D hover previews, favorites, and management tools.
+
+### 6. Rock Studio for stylized rocks (`/rock.html`)
+- **Three layers of geological cuts and face-weighted normals.** Closed convex polyhedra and continuous normals across bevels keep joints seamless. Choose **painterly shading** with sand, moss, or snow on top and dry-brushed edges, or **cel shading** with four tonal steps and broken highlight lines.
+- **Six presets.** Start with a sand-topped faceted rock, a cel-shaded stone, a chiseled rock with chipped edges, a broad flat-edged boulder, a mossy forest boulder, or a natural rock pile. Switch between finished, clay, and wireframe views. Randomize the shape, import or export JSON, or export GLB.
+
+### 7. Scene Studio, Electron, MCP, and multi-format export
+- **Scene Studio (`/scene.html`).** Place unlimited trees, flowers, grass, rocks, and multipart AI scenes. **Two-way access to the tree library** via `★ My Library` and `🌳 Tree Asset Library` includes custom textures and live cross-page updates. Save a selected plant back to the presets in one click. Use Unreal-style vegetation brushes, hand-painted terrain materials with live RVT grass color and normal blending, automatic `THREE.LOD` for distant objects, and a reference wipe.
+- **Dual-mode Electron app and built-in MCP server.** Use hot reload (`pnpm run electron:dev`), package a portable Windows `.exe` (`pnpm run dist:win`), or run 31 structured MCP tools (`pnpm run mcp`). AI agents can generate trees, tune settings, assemble scenes, and capture screenshots for review.
+- **Save the full state as a default preset and export in multiple formats**
+  - Export **merged or split GLB**, **separate `glTF + textures/*.png`**, **standard binary `FBX 7.4 + textures/*.png`**, **one-click `LOD0~LOD3.zip`**, or **transparent PNG** across the four studios.
+  - Bake procedural bark automatically to BaseColor and Normal PNGs, optionally bake gradients for solid 3D grass, bake high-poly sculpted normals and cavity AO in a dedicated Worker (OpenGL/DirectX), and include wind weights in `UV1 / TEXCOORD_1`.
+
+### Load scenes and lighting in Three.js
+
+Under **Scene Assembly → Export GLB**, leave **Also export Three.js lighting JSON** checked. Desktop saves the GLB and matching `.lighting.json` side by side. The browser downloads a ZIP containing both. For MCP, call `scene_export_glb` with `includeLighting: true`. The returned `lightingPath` points to the JSON beside the GLB.
+
+Load the GLB with `GLTFLoader`. Read the lighting file with `fetch` and recreate Three.js lights from its fields. This example assumes you have already created `scene` and `renderer` and are using the Three.js version indicated by `threeRevision` in the file. Light positions and targets use world coordinates. Colors use hexadecimal sRGB.
 
 ```js
 import * as THREE from 'three'
@@ -85,7 +87,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 const [gltf, lighting] = await Promise.all([
   new GLTFLoader().loadAsync('/models/forest.glb'),
   fetch('/models/forest.lighting.json').then(response => {
-    if (!response.ok) throw new Error(`光照文件加载失败（${response.status}）`)
+    if (!response.ok) throw new Error(`Failed to load lighting file (${response.status})`)
     return response.json()
   }),
 ])
@@ -116,114 +118,114 @@ hemisphere.position.fromArray(sky.position)
 scene.add(hemisphere, gltf.scene)
 ```
 
-按游戏需要为导入的网格设置 `castShadow` 和 `receiveShadow`。移动灯光或投影物体时，启用 `renderer.shadowMap.autoUpdate`，或设置 `needsUpdate = true` 刷新阴影。若已有场景灯光，应用此配置时移除原先用于照亮资产的灯。
+Set `castShadow` and `receiveShadow` on imported meshes as needed. When lights or shadow casters move, enable `renderer.shadowMap.autoUpdate` or set `needsUpdate = true` to refresh the shadows. If the scene already has lights, remove the ones previously illuminating the asset when applying this configuration.
 
 ---
 
-## 快速开始
+## Quick start
 
-使用 `pnpm run client`、`./start-client.sh` 或 `start-client.bat` 启动桌面端。独立克隆时，首次启动会把 Electron 安装到仓库的 `.electron/<版本>/<平台>-<架构>/`。作为 SakuraGame 子模块时，六个工具共用 `ThirdParty/.electron/`。更新后请运行 `pnpm install --frozen-lockfile`，以应用锁文件指定的 Electron 补丁。
+Launch the desktop app with `pnpm run client`, `./start-client.sh`, or `start-client.bat`. For standalone clones, the first launch installs Electron in `.electron/<version>/<platform>-<arch>/` inside the repository. As SakuraGame submodules, the six tools share `ThirdParty/.electron/`. After updating, run `pnpm install --frozen-lockfile` to apply the Electron patch specified in the lockfile.
 
-### 环境要求
-- **Node.js** `20.19+` 或 `22.12+`
+### Requirements
+- **Node.js** `20.19+` or `22.12+`
 - **pnpm** `10.30.1`
-- 支持 **WebGL 2** 的现代浏览器（Chrome / Edge / Firefox）
+- A modern browser with **WebGL 2** support (Chrome, Edge, or Firefox)
 
-### 安装与启动
+### Install and launch
 
 ```bash
 pnpm install --frozen-lockfile
 pnpm run dev
 ```
 
-启动后打开浏览器访问终端输出的地址（默认 `http://127.0.0.1:7005`）：
+Open the address printed in the terminal (default `http://127.0.0.1:7005`).
 
-| 入口路径 | 说明 |
+| Entry path | Description |
 | --- | --- |
-| `/`（或 `/broadleaf.html`） | **经典树木工作台（主入口）**：全品类程序化植被、树干雕刻、枝干/树叶/法线编辑、贴图工坊 v2、LOD 与预设库 |
-| `/scene.html` | **场景组装工作台（Scene Studio）**：多资产摆放、直连树木资产库、刷草/地形 RVT 笔刷、远景 LOD 与案例库 |
-| `/ai.html` | **AI 模式（空白工程）**：面向 Agent、拖入参考图生成多部件植物、案例库、抠图画笔 |
-| `/rock.html` | **风格化石头工作台（Rock Studio）**：切面雕刻、厚涂 & 赛璐璐双着色风格、随机石形与 GLB 导出 |
-| `/legacy.html` | **旧版工作台**：薄片阔叶与松树对照页面 |
+| `/` (or `/broadleaf.html`) | **Classic Tree Studio (main entry)** for procedural vegetation, trunk sculpting, branch, leaf and normal editing, Texture Workshop v2, LODs, and the preset library |
+| `/scene.html` | **Scene Studio** for placing multiple assets, browsing the tree library, painting grass and terrain with RVT brushes, distant LODs, and sample scenes |
+| `/ai.html` | **AI mode (blank project)** with agent support, drag-and-drop multipart plant generation, gallery, and cutout brush |
+| `/rock.html` | **Rock Studio** for faceted sculpting, painterly and cel shading, random shapes, and GLB export |
+| `/legacy.html` | **Legacy studio** for comparing broadleaf and pine cards |
 
-Windows 用户也可以直接双击或运行 `start.cmd`：
+On Windows, double-click or run `start.cmd`.
 
 ```bat
-start.cmd            :: 默认启动经典树木工作台
-start.cmd scene      :: 启动场景组装工作台 (/scene.html)
-start.cmd ai         :: 启动 AI 模式 (/ai.html)
-start.cmd rock       :: 启动风格化石头工作台 (/rock.html)
+start.cmd            :: Open Classic Tree Studio by default
+start.cmd scene      :: Open Scene Studio (/scene.html)
+start.cmd ai         :: Open AI mode (/ai.html)
+start.cmd rock       :: Open Rock Studio (/rock.html)
 ```
 
-### 构建、桌面打包与测试
+### Build, package, and test
 
 ```bash
-# TypeScript 类型检查 + Vite 生产构建
+# TypeScript type check and Vite production build
 pnpm run build
 
-# 运行 Vitest 单元测试套件（27 个测试文件 / 349 项）
+# Run the Vitest suite (27 files, 349 tests)
 pnpm test
 
-# 启动 Electron 桌面端 / 打包 Windows 便携版 EXE
+# Launch Electron or package a portable Windows EXE
 pnpm run electron
 pnpm run dist:win
 ```
 
-> 可选：如需运行 Python Playwright 浏览器视觉自动化检查（`tests/*_browser.py`），需本地安装 Chrome 以及 Python 的 `playwright` 与 `Pillow`。
+> Optional visual browser checks with Python Playwright (`tests/*_browser.py`) require Chrome and the `playwright` and `Pillow` Python packages.
 
 ---
 
-## 目录结构
+## Directory structure
 
 ```text
 Vegetation Studio/
-├── index.html                 # 经典程序化树木工作台主入口
-├── broadleaf.html             # 经典树木工作台兼容入口
-├── scene.html                 # Scene Studio 场景组装工作台入口
-├── ai.html                    # AI 识图多部件工作台入口
-├── rock.html                  # Rock Studio 风格化石头工作台入口
-├── legacy.html                # 旧版工作台入口
-├── start.cmd                  # Windows 一键启动脚本
-├── electron/                  # Electron 桌面双模壳与本地服务（app-server / main / preload）
-├── mcp/                       # 面向 AI Agent 的 MCP 服务端与 23 项结构化操控工具
-├── user-presets/              # 作者精修的 14 套默认树木预设覆盖、个人预设库与场景案例
-├── user-textures/             # 贴图工坊本地实时贴图库（12 项程序贴图与 PBR 资产）
+├── index.html                 # Classic Tree Studio main entry
+├── broadleaf.html             # Compatibility entry for Classic Tree Studio
+├── scene.html                 # Scene Studio
+├── ai.html                    # Image-based multipart AI studio
+├── rock.html                  # Rock Studio
+├── legacy.html                # Legacy studio
+├── start.cmd                  # Windows launcher
+├── electron/                  # Dual-mode desktop shell and local services (app-server / main / preload)
+├── mcp/                       # MCP server and 31 structured tools for AI agents
+├── user-presets/              # 14 customized tree defaults, personal library, and sample scenes
+├── user-textures/             # Local live library of 12 procedural textures and PBR assets
 ├── src/
-│   ├── tree/                  # 统一程序化植物核心引擎（骨架/树干雕刻/竹子/荷花/树叶编辑/法线/花丛/烘焙/LOD 等）
-│   ├── assembly/              # Scene Studio 场景组装引擎、刷草/地形 RVT 笔刷、案例与跨工作台同步桥
-│   ├── rock/                  # Rock Studio 风格化石头切面雕刻与厚涂/赛璐璐着色器
-│   ├── texgraph/              # Substance 风格节点贴图工坊 v2、Web Worker 求值核与参考图自动复刻引擎
-│   ├── studio/                # 工作台 UI、SpeedTree 枝干/树叶/法线编辑器、预设库、多格式导出弹窗与日志
-│   ├── ai/                    # AI 图像解析、抠图画笔、多部件场景与案例库
-│   ├── broadleaf/             # 叶片插片引擎、风格化 SSS/微风着色器与旧版工作台
-│   ├── export-glb.ts          # glTF/GLB 与拆分贴图导出、合批分槽、青苔/树皮烘焙与 UV1 风动权重
-│   ├── export-fbx.ts          # 标准二进制 FBX 7.4 + textures/*.png 导出管线
-│   ├── export-zip.ts          # 轻量标准 PKZIP 打包（拆分贴图包与 LOD0~LOD3.zip）
-│   └── viewport.ts            # Three.js 视口、四机位、透明抠图、氛围光与微风驱动
-├── scripts/                   # Vite 本地持久化中间件（presets / textures）与无头贴图 CLI
-├── presets/                   # 默认 JSON 预设文件
-├── public/showcases/          # 案例库 3D 封面缩略图
-├── textures/                  # 内置占位与程序化贴图资源
-├── experiments/               # 早期松杉枝叶薄片对比实验代码
-├── tests/                     # Vitest 单元测试套件（27 个测试文件 / 349 项）
-└── docs/                      # 算法笔记、变更日志与展示截图
+│   ├── tree/                  # Plant engine, skeletons, trunk sculpting, bamboo, lotus, leaf editing, normals, flowers, baking, LOD
+│   ├── assembly/              # Scene assembly, grass and terrain RVT brushes, samples, and cross-studio sync
+│   ├── rock/                  # Faceted rock sculpting and painterly and cel shaders
+│   ├── texgraph/              # Texture Workshop v2, Web Worker evaluator, and reference reconstruction
+│   ├── studio/                # Studio UI, branch, leaf, and normal editors, presets, export dialogs, and logs
+│   ├── ai/                    # AI image analysis, cutout brush, multipart scenes, and gallery
+│   ├── broadleaf/             # Leaf cards, stylized SSS and wind shaders, and legacy studio
+│   ├── export-glb.ts          # glTF/GLB and separate textures, batching, slots, moss and bark baking, UV1 wind weights
+│   ├── export-fbx.ts          # Standard binary FBX 7.4 + textures/*.png export
+│   ├── export-zip.ts          # Lightweight PKZIP for separate textures and LOD0~LOD3.zip
+│   └── viewport.ts            # Three.js viewport, four camera positions, cutouts, ambient light, and wind
+├── scripts/                   # Local Vite persistence for presets and textures, headless texture CLI
+├── presets/                   # Default JSON presets
+├── public/showcases/          # 3D gallery thumbnails
+├── textures/                  # Bundled placeholder and procedural textures
+├── experiments/               # Early pine and fir branch card comparisons
+├── tests/                     # Vitest suite (27 files, 349 tests)
+└── docs/                      # Algorithm notes, changelog, and screenshots
 ```
 
 ---
 
-## 延伸阅读
+## Further reading
 
-- [植物资产生成算法小结](docs/algorithm-notes.md)：早期松树枝叶薄片（A/B/C 方案）与阔叶多级分枝的演进记录。
+- [Plant asset generation algorithms](docs/algorithm-notes.md) traces the early pine branch card experiments (A/B/C) and the development of multilevel branching for broadleaf trees.
 
 ---
 
-## 许可证（License）
+## License
 
-本项目采用 **软件本体/源码禁止商用 + 生成资产完全自由商用** 许可协议（详见 [LICENSE](LICENSE)）：
+The [LICENSE](LICENSE) restricts **the software and source code to noncommercial use and permits unrestricted commercial use of generated assets**.
 
-- **软件本体与源码 — 禁止商用**：
-  - **允许**：免费下载、运行、学习、研究、修改及非商业分发本软件与源码（须保留版权声明与 `LICENSE` 文件）；允许个人、企业及 AI Agent 免费运行本软件或内部调用本源码作为创作工具来生产资产。
-  - **禁止**：未经作者书面授权，不得将**软件本体、源代码或其衍生软件作品**用于商业用途（包括但不限于出售/转授权软件或源码、打包集成至商业软件/商业游戏运行时/插件、或部署为商业 SaaS / 付费在线生成服务 / 付费 Agent 服务）。
-- **生成的资产 — 任意使用，完全允许商用**：
-  - 凡是**在软件内创作导出**的资产，或由 **AI Agent / MCP / 脚本调用本源码创造**的资产（包括 3D 模型 GLB/glTF/FBX/LOD、烘焙/程序贴图 PNG/WebP、渲染截图等），**均可任意使用，完全允许商用**（免版税、无分成、不强制署名），可用于商业游戏、影视动画、广告、商业场景及资产包售卖等任何用途。
-- **仓库权限**：本仓库仅作者本人拥有写入权限，外部访客仅可浏览与下载。
+- **Software and source code — noncommercial use only**
+  - **Permitted.** You may download, run, study, research, modify, and redistribute the software and source code free of charge for noncommercial purposes. Retain the copyright notice and `LICENSE` file. Individuals, companies, and AI agents may run the software or invoke its source code internally free of charge as a creative tool to produce assets.
+  - **Prohibited.** Without the author's written permission, you may not use **the software, source code, or derivative software** commercially. This includes selling or sublicensing the software or source, bundling it in commercial software, game runtimes, or plugins, and deploying it as commercial SaaS, a paid online generation service, or a paid agent service.
+- **Generated assets — unrestricted use, including commercial use**
+  - Assets **created and exported in the software** or **generated by AI agents, MCP, or scripts invoking this source code** include 3D models (GLB/glTF/FBX/LOD), baked or procedural textures (PNG/WebP), and rendered screenshots. **All such assets may be used for any purpose, including commercial use**, with no royalties, revenue sharing, or mandatory attribution. Examples include commercial games, film, animation, advertising, commercial environments, and asset pack sales.
+- **Repository permissions.** Only the author has write access. Visitors may browse and download the repository.
