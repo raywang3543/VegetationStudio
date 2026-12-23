@@ -74,6 +74,15 @@
   - 支持 **GLB 合并/拆分**、**拆分 `glTF + textures/*.png`**、**标准二进制 `FBX 7.4 + textures/*.png`**、**一键 `LOD0~LOD3.zip`** 及四工作台统一 **透明底 PNG**；
   - 支持默认程序化树皮自动烘焙 BaseColor + Normal PNG、实体 3D 草可选烘焙渐变贴图、独立 Worker 高模雕刻法线 + Cavity AO 烘焙（OpenGL/DirectX）与 `UV1 / TEXCOORD_1` 风动权重。
 
+### 编辑地形高度
+
+在本地 Scene Studio 选择草地或草地土路地块，按 **H** 打开「地形高度」。左键拖动可抬升、下挖、平滑或整平，整平使用指定的目标高度。按住 Shift 交换抬升和下挖，用 `[` 和 `]` 或 Shift 加滚轮调整半径。一次拖动可整体撤销。用 **T** 绘制地表材质，用 **B** 刷草。地形变化时，草丛重新贴地，未锁定资产按中心点保留原先的离地偏移，附着的藤蔓跟随宿主。宽大的资产在陡坡上可能需要手动调整。
+
+- **保存场景** 或 **保存 JSON** 可保留高度供后续编辑。恢复平地只清除高度。
+- **导入高度图** 支持 8 位或 16 位灰度 PNG，最大 4096 × 4096、32 MB。设置黑白两端高度，例如 0 到 2 米，再选择图片。图片按整个地块重采样。**导出高度图** 固定为 129 × 129 的 16 位灰度 PNG。回读时选择黑色 −8 米、白色 +8 米。
+- **导出 GLB** 包含地形网格。游戏需要查询高度时，在相同场景状态下另点 **导出地形 JSON**。文件中的 `size` 为地块边长（米），`resolution` 为单边采样数，`heightsMm` 为有符号毫米数组。左上角是 (−X, −Z)，向右为 +X，向下为 +Z。每格沿右上到左下的对角线分成两个三角形。
+- MCP 的 `scene_grass_and_terrain` 接受 `heightAction`（`raise`、`lower`、`smooth`、`flatten`、`sample`、`reset`）、`x`、`z` 和 `heightOptions`（`radius`、`strength`、`target`）。给 `scene_export_glb` 传入 `includeTerrain: true`，可同步输出 `.terrain.json` 并返回 `terrainPath`。
+
 ### 在 Three.js 中加载场景和光照
 
 在 **场景组装 → 导出 GLB** 保持 **同时导出 Three.js 光照 JSON** 勾选。桌面版会将 GLB 和同名的 `.lighting.json` 保存到同一文件夹，浏览器会下载一个包含两者的 ZIP。使用 MCP 时，调用 `scene_export_glb` 并传入 `includeLighting: true`，返回的 `lightingPath` 指向与 GLB 相邻的 JSON。
@@ -163,7 +172,7 @@ start.cmd rock       :: 启动风格化石头工作台 (/rock.html)
 # TypeScript 类型检查 + Vite 生产构建
 pnpm run build
 
-# 运行 Vitest 单元测试套件（27 个测试文件 / 349 项）
+# 运行 Vitest 单元测试套件
 pnpm test
 
 # 启动 Electron 桌面端 / 打包 Windows 便携版 EXE
@@ -207,7 +216,7 @@ Vegetation Studio/
 ├── public/showcases/          # 案例库 3D 封面缩略图
 ├── textures/                  # 内置占位与程序化贴图资源
 ├── experiments/               # 早期松杉枝叶薄片对比实验代码
-├── tests/                     # Vitest 单元测试套件（27 个测试文件 / 349 项）
+├── tests/                     # Vitest 单元测试套件
 └── docs/                      # 算法笔记、变更日志与展示截图
 ```
 

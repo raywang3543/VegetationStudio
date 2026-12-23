@@ -237,7 +237,7 @@ export const MCP_TOOLS = [
   },
   {
     name: 'scene_grass_and_terrain',
-    description: 'Control Scene Assembly Studio UE Grass Brush (paint/fill/erase/clear), Terrain Material Paint Brush, and UE RVT ground fusion.',
+    description: 'Control Scene Assembly Studio UE Grass Brush (paint/fill/erase/clear), Terrain Material Paint Brush, height sculpting (metres), and UE RVT ground fusion.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -247,6 +247,12 @@ export const MCP_TOOLS = [
         fillCount: { type: 'integer' },
         grassOptions: { type: 'object' },
         terrainAction: { type: 'string', enum: ['paint', 'erase', 'clear'] },
+        heightAction: { type: 'string', enum: ['raise', 'lower', 'smooth', 'flatten', 'reset', 'sample'] },
+        heightOptions: { type: 'object', properties: {
+          radius: { type: 'number', minimum: 0.2, maximum: 8 },
+          strength: { type: 'number', minimum: 0.01, maximum: 1 },
+          target: { type: 'number', minimum: -8, maximum: 8 },
+        } },
         terrainOptions: { type: 'object' },
         rvt: { type: 'object', description: 'Patch GrassRvtSpec e.g. { "mode": "root-blend", "strength": 0.85 }.' },
         wind: { type: 'boolean' },
@@ -260,6 +266,7 @@ export const MCP_TOOLS = [
       type: 'object',
       properties: {
         outputPath: { type: 'string', description: 'Optional absolute .glb path. Defaults to <dataDir>/exports/<scene>.glb.' },
+        includeTerrain: { type: 'boolean', default: false, description: 'Also write <stem>.terrain.json beside the GLB.' },
         includeLighting: { type: 'boolean', default: false, description: 'Also write <stem>.lighting.json beside the GLB.' },
         mode: { type: 'string', enum: ['merged', 'separate'], default: 'merged' },
         excludeDecorations: { type: 'boolean', default: false },
@@ -683,7 +690,10 @@ export async function executeMcpTool(name, args = {}, bridgeCall) {
             name: sc.scene.name,
             backdrop: sc.scene.backdrop,
             wind: sc.scene.wind,
-            ground: sc.scene.ground,
+            ground: { ...sc.scene.ground, heightsMm: undefined,
+              heightRange: sc.scene.ground.heightsMm
+                ? [Math.min(...sc.scene.ground.heightsMm) / 1000, Math.max(...sc.scene.ground.heightsMm) / 1000]
+                : [0, 0] },
             rvt: sc.rvt.get(),
             reference: sc.getReference(),
             stats: sc.stats(),
@@ -809,6 +819,12 @@ export async function executeMcpTool(name, args = {}, bridgeCall) {
           const sc = window.__sceneStudio;
           const a = ${JSON.stringify(args)};
           const out = {};
+          if (a.heightAction) {
+            const x = a.x ?? 0, z = a.z ?? 0;
+            if (a.heightAction === 'reset') sc.heightBrush.reset();
+            else if (a.heightAction !== 'sample') sc.heightBrush.stamp(x, z, { ...a.heightOptions, mode: a.heightAction });
+            out.height = sc.heightBrush.sample(x, z);
+          }
           if (a.grassOptions) sc.grassBrush.setOptions(a.grassOptions);
           if (a.grassAction === 'paint') out.grassAdded = sc.grassBrush.paintAt(a.x ?? 0, a.z ?? 0);
           else if (a.grassAction === 'fill') out.grassFilled = sc.grassBrush.fillMeadow(a.fillCount ?? 360);
@@ -840,9 +856,11 @@ export async function executeMcpTool(name, args = {}, bridgeCall) {
         bakeGrassTexture: args.bakeGrassTexture !== false,
       }
       const includeLighting = args.includeLighting === true
+      const includeTerrain = args.includeTerrain === true
       const exported = await bridgeCall('eval', {
-        code: `(async () => await window.__sceneStudio.exportGlbBase64(${JSON.stringify(opts)}, ${includeLighting}))()`,
+        code: `(async () => await window.__sceneStudio.exportGlbBase64(${JSON.stringify(opts)}, ${includeLighting}, ${includeTerrain}))()`,
       })
+      if (includeTerrain && !exported.terrain) throw new Error('Scene Studio did not return terrain data. Update or reload the desktop app.')
       if (includeLighting && !exported.lighting) {
         throw new Error('Scene Studio did not return lighting settings. Update or reload the desktop app.')
       }
@@ -851,6 +869,14 @@ export async function executeMcpTool(name, args = {}, bridgeCall) {
         defaultFilename: exported.filename || 'assembly-scene.glb',
         base64: exported.base64,
       })
+      if (includeTerrain) {
+        const terrain = await bridgeCall('writeExportFile', {
+          outputPath: result.path.replace(/\.glb$/i, '.terrain.json'),
+          base64: Buffer.from(JSON.stringify(exported.terrain)).toString('base64'),
+        })
+        result.terrainPath = terrain.path
+        result.terrainBytes = terrain.bytes
+      }
       if (!includeLighting) return result
       try {
         const lighting = await bridgeCall('writeExportFile', {

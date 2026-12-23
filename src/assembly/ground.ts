@@ -5,6 +5,8 @@ import {
   BoxGeometry, BufferGeometry, CanvasTexture, Color, DoubleSide, Float32BufferAttribute, Group, Mesh, MeshStandardMaterial,
   PlaneGeometry, ShadowMaterial, SRGBColorSpace, type Material,
 } from 'three'
+import { HeightMeshGeometry } from './height-mesh'
+import { heightAt } from './height-field'
 import { rng } from '../shape'
 import type { AssemblyGroundSpec, PathLayout } from './spec'
 import { TerrainPaintLayer } from './terrain-brush'
@@ -17,6 +19,8 @@ export interface BuiltGround {
   rvtFallbackColor: Color
   /** Live interactive Terrain Material Paint layer (updates topTex & RVT grass simultaneously). */
   terrainPaint?: TerrainPaintLayer
+  surface?: Mesh
+  refreshHeights?(): void
   /** CPU-side RVT ground color sampler (returns linear Color at world x, z). */
   sampleRvtColor(x: number, z: number, out?: Color): Color
   dispose(): void
@@ -512,23 +516,54 @@ export function buildAssemblyGround(spec: AssemblyGroundSpec): BuiltGround {
   disposables.push(topMat, sideMat, bottomMat)
 
   const slabGeo = new BoxGeometry(size, thick, size)
-  disposables.push(slabGeo)
   const mats: Material[] = [sideMat, sideMat, topMat, bottomMat, sideMat, sideMat]
-  const slab = new Mesh(slabGeo, mats)
+  const slab: Mesh = new Mesh(slabGeo, mats)
+  disposables.push({ dispose: () => slab.geometry.dispose() })
   slab.name = 'DioramaGroundSlab'
   slab.position.y = -thick * 0.5
   slab.receiveShadow = true
   slab.castShadow = false
   slab.userData.isGround = true
   group.add(slab)
+  let updateTurf: (() => void) | undefined
   if (spec.builtInTurf && spec.style === 'diorama-path' && spec.pathLayout === 'birch-curve') {
     const turf = buildBirchTurf(spec, size)
     group.add(turf)
+    const pos = turf.geometry.getAttribute('position')
+    const base = pos.array.slice()
+    updateTurf = () => {
+      for (let i = 0; i < pos.count; i += 5) {
+        const y = heightAt(spec, pos.getX(i), pos.getZ(i))
+        for (let j = i; j < i + 5; j++) pos.setY(j, base[j * 3 + 1] + y)
+      }
+      pos.needsUpdate = true
+      turf.geometry.computeBoundingSphere()
+      turf.geometry.computeBoundingBox()
+    }
     disposables.push(turf.geometry, turf.material)
   }
 
+  function refreshHeights() {
+    if (spec.heightsMm) {
+      if (!(slab.geometry instanceof HeightMeshGeometry)) {
+        slab.geometry.dispose()
+        slab.geometry = new HeightMeshGeometry(size)
+        slab.position.y = 0
+      }
+      ;(slab.geometry as HeightMeshGeometry).update(spec.heightsMm, thick)
+    } else if (slab.geometry instanceof HeightMeshGeometry) {
+      slab.geometry.dispose()
+      slab.geometry = new BoxGeometry(size, thick, size)
+      slab.position.y = -thick * .5
+    }
+    slab.updateMatrixWorld(true)
+    updateTurf?.()
+  }
+  refreshHeights()
   return {
     group,
+    surface: slab,
+    refreshHeights,
     rvtTexture: topTex,
     rvtSize: size,
     rvtFallbackColor: fallbackColor,

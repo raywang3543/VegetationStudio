@@ -60,6 +60,7 @@ export class AssemblyViewport {
   private readonly hemi = new HemisphereLight('#e8f4ff', '#9aa684', 1.38)
   private readonly raycaster = new Raycaster()
   private readonly pointer = new Vector2()
+  groundSurface?: Mesh
   private readonly groundPlane = new Plane(new Vector3(0, 1, 0), 0)
   private selectionBox?: BoxHelper
   private attachedTarget?: Object3D
@@ -223,6 +224,10 @@ export class AssemblyViewport {
     this.pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1
     this.pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1
     this.raycaster.setFromCamera(this.pointer, this.camera)
+    if (this.groundSurface) {
+      const hit = this.raycaster.intersectObject(this.groundSurface, false)[0]
+      return hit?.face?.materialIndex === 2 ? hit.point : undefined
+    }
     const out = new Vector3()
     return this.raycaster.ray.intersectPlane(this.groundPlane, out) ? out : undefined
   }

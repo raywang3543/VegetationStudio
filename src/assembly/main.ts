@@ -35,6 +35,9 @@ import {
 import {
   exportGlbHostBase64, importGlbHostBase64, MAX_GLB_HOST_BYTES, putGlbHostBinary,
 } from './glb-host-store'
+import { heightAt, heightDefaults, sculpt, supportsHeight, terrainData, type HeightOptions } from './height-field'
+import { bindHeightControls, heightCard, heightOptions, syncHeightControls } from './height-controls'
+import { decodeHeightPng, encodeHeightPng } from './height-png'
 import { buildAssemblyGround, type BuiltGround } from './ground'
 import {
   defaultGrassBrushOptions, GRASS_SPECIES_LIST, PaintedGrassLayer, syncGrassRvtUniforms,
@@ -199,7 +202,8 @@ byId('app').innerHTML = `
       </div>
       <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
         <button type="button" id="as-brush-toggle" class="as-head-toggle" aria-pressed="false" title="UE 风格植被刷草笔刷（开启时锁定所有模型防止误移 · 快捷键 B）">🌿 刷草笔刷 B</button>
-        <button type="button" id="as-terrain-toggle" class="as-head-toggle" aria-pressed="false" title="UE 风格地形材质笔刷（绘制草地/沙土/苔藓/碎岩并实时驱动 RVT 草色 · 快捷键 T）">🎨 地形笔刷 T</button>
+        <button type="button" id="as-terrain-toggle" class="as-head-toggle" aria-pressed="false" title="UE 风格地形材质笔刷（绘制草地/沙土/苔藓/碎岩并实时驱动 RVT 草色 · 快捷键 T）">🎨 地表材质 T</button>
+        <button type="button" id="as-height-toggle" class="as-head-toggle" aria-pressed="false" title="抬升、下挖、平滑、整平及高度图导入导出">⛰ 高度 H</button>
         <button type="button" id="as-ref-toggle" class="as-head-toggle" aria-pressed="false" title="打开参考图对比工具（支持上传/拖放/粘贴，浮窗/卷帘/叠图/并排）">🖼 参考图对比</button>
         <button type="button" id="as-wind-btn" class="as-head-toggle" aria-pressed="true" title="开关微风动画（树木、灌木、花朵与刷草同步摇曳）">🍃 微风</button>
         <button type="button" id="as-distant-lod-btn" class="as-head-toggle" aria-pressed="false" title="开启远景自动 LOD（0m原精 / 18m标准 / 36m轻量，共享材质；导出 GLB 始终为完整 LOD0）">⚡ 远景 LOD</button>
@@ -455,6 +459,7 @@ byId('app').innerHTML = `
         </div>
       </section>
 
+      ${heightCard}
       <!-- UE-Style Grass Paint Brush Card -->
       <section class="as-card as-brush-card" id="as-brush-card">
         <details class="as-ground-details" id="as-brush-details">
@@ -815,7 +820,7 @@ let distantLodUserTouched = false
 const mountRevisions = new WeakMap<AssemblyItem, number>()
 
 // UE-style Instanced Grass Paint Brush & Landscape Terrain Material Brush state
-type ActiveBrushTool = 'none' | 'grass' | 'terrain'
+type ActiveBrushTool = 'none' | 'grass' | 'terrain' | 'height'
 let activeBrushTool: ActiveBrushTool = 'none'
 const paintedGrass = new PaintedGrassLayer()
 const brushOpts: GrassBrushOptions = defaultGrassBrushOptions()
@@ -1097,17 +1102,23 @@ function setSceneVineEditMode(active: boolean, targetItemId?: string) {
   }
 }
 
+let transformOrigin: XYZ | undefined
 let viewport: AssemblyViewport | undefined
 try {
   viewport = new AssemblyViewport(byId('canvas'), {
     onSelect: id => selectItem(id),
-    onTransformStart: () => {
+    onTransformStart: id => {
+      transformOrigin = sceneSpec.items.find(it => it.id === id)?.position
       beginGestureUndo()
     },
     onTransformChange: (id, pos, rotDeg, scale) => {
       const item = sceneSpec.items.find(x => x.id === id)
       if (!item || item.locked) return
       beginGestureUndo()
+      if (transformOrigin && !item.hostItemId && Math.abs(pos[1] - transformOrigin[1]) < .00051) {
+        followHorizontalMove(transformOrigin, pos)
+        instances.get(id)?.wrapper.position.set(...pos)
+      }
       item.position = pos
       item.rotation = rotDeg
       item.scale = scale
@@ -1181,6 +1192,12 @@ try {
       if (distantLodEnabled) updateStatsUi()
     },
     onBrushHover: (hit, shiftKey) => {
+      if (activeBrushTool === 'height') {
+        const down = (heightOptions.mode === 'lower') !== shiftKey
+        viewport?.brushCursor.setPose(hit?.x ?? 0, hit?.y ?? 0, hit?.z ?? 0, heightOptions.radius,
+          down && !['smooth', 'flatten'].includes(heightOptions.mode), !!hit, '#38bdf8')
+        return
+      }
       if (activeBrushTool === 'terrain') {
         const erase = terrainOpts.mode === 'erase' || shiftKey
         if (!hit) {
@@ -1189,7 +1206,7 @@ try {
         }
         const matPreset = TERRAIN_MATERIALS.find(m => m.id === terrainOpts.material)
         const ringHex = terrainOpts.material === 'custom' ? terrainOpts.customColor : (matPreset?.swatch ?? '#f59e0b')
-        viewport?.brushCursor.setPose(hit.x, 0, hit.z, terrainOpts.radius, erase, true, ringHex)
+        viewport?.brushCursor.setPose(hit.x, hit.y, hit.z, terrainOpts.radius, erase, true, ringHex)
         return
       }
       const erase = brushOpts.mode === 'erase' || shiftKey
@@ -1197,17 +1214,19 @@ try {
         viewport?.brushCursor.setPose(0, 0, 0, brushOpts.radius, erase, false)
         return
       }
-      viewport?.brushCursor.setPose(hit.x, 0, hit.z, brushOpts.radius, erase, true, '#22c55e')
+      viewport?.brushCursor.setPose(hit.x, hit.y, hit.z, brushOpts.radius, erase, true, '#22c55e')
     },
     onBrushStrokeStart: (hit, shiftKey) => {
       brushStrokeSnapshotPushed = false
       brushStrokeMutated = false
       lastBrushStampPos = undefined
-      if (activeBrushTool === 'terrain') applyTerrainBrushStamp(hit.x, hit.z, shiftKey, true)
+      if (activeBrushTool === 'height') applyHeightStroke(hit.x, hit.z, shiftKey)
+      else if (activeBrushTool === 'terrain') applyTerrainBrushStamp(hit.x, hit.z, shiftKey, true)
       else if (activeBrushTool === 'grass') applyGrassBrushStamp(hit.x, hit.z, shiftKey, true)
     },
     onBrushStrokeMove: (hit, shiftKey) => {
-      if (activeBrushTool === 'terrain') applyTerrainBrushStamp(hit.x, hit.z, shiftKey, false)
+      if (activeBrushTool === 'height') applyHeightStroke(hit.x, hit.z, shiftKey)
+      else if (activeBrushTool === 'terrain') applyTerrainBrushStamp(hit.x, hit.z, shiftKey, false)
       else if (activeBrushTool === 'grass') applyGrassBrushStamp(hit.x, hit.z, shiftKey, false)
     },
     onBrushStrokeEnd: () => {
@@ -1220,6 +1239,9 @@ try {
             { material: terrainOpts.material, mode: terrainOpts.mode, hasPaint: Boolean(sceneSpec.groundPaint) },
             'scene',
           )
+        } else if (activeBrushTool === 'height') {
+          updateBrushUi()
+          activityLog.action('编辑地形高度', { ...heightOptions }, 'scene')
         } else {
           const gs = paintedGrass.stats()
           activityLog.action(
@@ -1292,7 +1314,11 @@ function rebuildGround(refitShadow = true): Promise<void> {
   }
   const targetGround = buildAssemblyGround(sceneSpec.ground)
   builtGround = targetGround
+  viewport.groundSurface = targetGround.surface
+  viewport.brushCursor.ground = sceneSpec.ground
+  if (!targetGround.surface && activeBrushTool === 'height') setActiveBrushTool('none')
   viewport.groundRoot.add(targetGround.group)
+  updateStatsUi()
   syncRvtUiAndShader()
   updateBrushUi()
   if (refitShadow) viewport.updateShadowFrustum(Math.max(5.5, sceneSpec.ground.size * 0.78))
@@ -1315,6 +1341,7 @@ function rebuildGround(refitShadow = true): Promise<void> {
 function updateBrushUi() {
   const gs = paintedGrass.stats()
   const grassActive = activeBrushTool === 'grass'
+  syncHeightControls(activeBrushTool === 'height', supportsHeight(sceneSpec.ground), sceneSpec.ground.heightsMm)
   const terrainActive = activeBrushTool === 'terrain'
   const hasTerrainPaint = Boolean(builtGround?.terrainPaint?.hasPaint() || sceneSpec.groundPaint)
 
@@ -1345,15 +1372,21 @@ function updateBrushUi() {
 
   byId('as-gesture-hint').textContent = viewport?.isVineEditMode()
     ? '🌿 藤蔓路径编辑已开启 · 左键添加/拖拽控制点 · 右键旋转 · Delete 删点 · V / Esc 退出'
+    : activeBrushTool === 'height'
+      ? '高度笔刷 · 左键塑形 · Shift 反向升降 · [ / ] 调半径 · H 退出'
     : grassActive
       ? '🌿 刷草笔刷已开启（其他模型已锁定）· 左键拖拽绘制 · Shift+左键擦除 · 右键旋转 · [ / ] 或 Shift+滚轮 调半径 · B 退出'
       : terrainActive
         ? '🎨 地形材质笔刷已开启（其他模型已锁定）· 左键拖拽绘制 · Shift+左键还原基底 · 右键旋转 · [ / ] 或 Shift+滚轮 调半径 · T 退出'
-        : '单击选中资产 · W移动 E旋转 R缩放 G贴地 B刷草 T地形笔刷 · 左键旋转视角 · 滚轮缩放 · 右键平移'
+        : '单击选中资产 · W移动 E旋转 R缩放 G贴地 B刷草 T材质 H高度 · 左键旋转视角 · 滚轮缩放 · 右键平移'
 }
 
 function setActiveBrushTool(tool: ActiveBrushTool) {
   if (!viewport) return
+  if (tool === 'height' && !supportsHeight(sceneSpec.ground)) {
+    message('请先在地块设置中选择草地地块', true)
+    return
+  }
   if (tool !== 'none' && viewport.isVineEditMode()) {
     setSceneVineEditMode(false)
   }
@@ -1364,6 +1397,10 @@ function setActiveBrushTool(tool: ActiveBrushTool) {
   viewport.setBrushMode(tool !== 'none')
   if (tool === 'grass') {
     ;(byId('as-brush-details') as HTMLDetailsElement).open = true
+  } else if (tool === 'height') {
+    const details = byId<HTMLDetailsElement>('as-height-details')
+    details.open = true
+    details.scrollIntoView({ block: 'nearest' })
   } else if (tool === 'terrain') {
     ;(byId('as-terrain-details') as HTMLDetailsElement).open = true
   }
@@ -1374,6 +1411,89 @@ function setActiveBrushTool(tool: ActiveBrushTool) {
 function setBrushModeEnabled(on: boolean) {
   setActiveBrushTool(on ? 'grass' : 'none')
 }
+
+// Preserve user-authored vertical offsets, including partly buried rocks.
+function followGround(previous: AssemblySceneSpec['ground']) {
+  const g = sceneSpec.ground
+  for (const item of sceneSpec.items) {
+    if (item.hostItemId || item.locked) continue
+    const [x, , z] = item.position
+    const dy = heightAt(g, x, z) - heightAt(previous, x, z)
+    if (!dy) continue
+    item.position[1] += dy
+    const inst = instances.get(item.id)
+    if (inst) applyItemTransform(inst.wrapper, item)
+    syncAttachedVinesTransform(item.id)
+  }
+  if (sceneSpec.grassPaint?.length) {
+    for (const c of sceneSpec.grassPaint) c.y = heightAt(g, c.x, c.z)
+    paintedGrass.sync(sceneSpec.grassPaint)
+  }
+  viewport?.refreshSelectionBox()
+  viewport?.refreshShadows()
+  syncSelectedTransformInputs()
+}
+
+function replaceHeights(heights: number[] | undefined, stroke = false) {
+  if (!builtGround?.refreshHeights) throw new Error('请先选择草地地块')
+  if (!stroke || !brushStrokeSnapshotPushed) pushUndo()
+  if (stroke) brushStrokeSnapshotPushed = brushStrokeMutated = true
+  const previous = { ...sceneSpec.ground }
+  sceneSpec.ground.heightsMm = heights?.some(Boolean) ? heights : undefined
+  builtGround.refreshHeights()
+  followGround(previous)
+  updateStatsUi()
+  if (!stroke) updateBrushUi()
+}
+
+function applyHeightStroke(x: number, z: number, shift: boolean) {
+  const opts = { ...heightOptions }
+  if (shift && (opts.mode === 'raise' || opts.mode === 'lower'))
+    opts.mode = opts.mode === 'raise' ? 'lower' : 'raise'
+  const from = lastBrushStampPos ?? { x, z }
+  const distance = Math.hypot(x - from.x, z - from.z)
+  const step = Math.max(.04, opts.radius * .14)
+  if (lastBrushStampPos && distance < step) return
+  const stamps = Math.max(1, Math.min(64, Math.round(distance / step)))
+  const g = { ...sceneSpec.ground }
+  for (let n = 1; n <= stamps; n++) {
+    const next = sculpt(g, from.x + (x - from.x) * n / stamps, from.z + (z - from.z) * n / stamps, opts)
+    if (next) g.heightsMm = next
+  }
+  lastBrushStampPos = { x, z }
+  if (g.heightsMm !== sceneSpec.ground.heightsMm) replaceHeights(g.heightsMm, true)
+}
+
+function adjustHeightRadius(step: number) {
+  heightOptions.radius = Number(MathUtils.clamp(heightOptions.radius + step, .2, 8).toFixed(2))
+  updateBrushUi()
+  viewport?.refreshBrushHover()
+  flashBrushHud(`高度笔刷半径 ${heightOptions.radius.toFixed(2)} m`)
+}
+
+bindHeightControls({
+  activate: toggle => setActiveBrushTool(toggle && activeBrushTool === 'height' ? 'none' : 'height'),
+  sync: () => { updateBrushUi(); viewport?.refreshBrushHover() },
+  reset: () => { if (sceneSpec.ground.heightsMm) replaceHeights(undefined) },
+  exportData: () => downloadBlob(new Blob([JSON.stringify(terrainData(sceneSpec.ground))],
+    { type: 'application/json' }), `${safeFileSlug()}.terrain.json`),
+  exportPng: () => {
+    const bytes = encodeHeightPng(terrainData(sceneSpec.ground).heightsMm)
+    downloadBlob(new Blob([new Uint8Array(bytes)], { type: 'image/png' }), `${safeFileSlug()}.height.png`)
+  },
+  async importPng(file, black, white) {
+    const ground = sceneSpec.ground
+    try {
+      if (file.size > 32 * 1024 * 1024) throw new Error('文件超过 32 MB')
+      const heights = decodeHeightPng(new Uint8Array(await file.arrayBuffer()), black, white)
+      if (ground !== sceneSpec.ground) return
+      replaceHeights(heights)
+      message('已导入高度图，可撤销')
+    } catch (e) {
+      message('高度图导入失败：' + (e instanceof Error ? e.message : String(e)), true)
+    }
+  },
+})
 
 function applyTerrainBrushStamp(x: number, z: number, shiftKey: boolean, force: boolean) {
   const layer = builtGround?.terrainPaint
@@ -1478,10 +1598,19 @@ function hideSceneProgress() {
   byId('as-load-progress').hidden = true
 }
 
+function groundTriangles() {
+  let count = 0
+  builtGround?.group.traverse(node => {
+    if (node instanceof Mesh && !node.userData.exportIgnore)
+      count += (node.geometry.index?.count ?? node.geometry.getAttribute('position').count) / 3
+  })
+  return count
+}
+
 function updateStatsUi() {
   let plantCount = 0
   let rockCount = 0
-  let totalTris = 0
+  let totalTris = groundTriangles()
   for (const item of sceneSpec.items) {
     if (item.kind === 'rock' || item.kind === 'rock-c2') rockCount++
     else plantCount++
@@ -1954,8 +2083,8 @@ async function addAssetItem(templateItem: AssemblyItem, customPos?: [number, num
 
   sceneSpec.items.push(item)
   const inst = await mountSingleItem(item)
-  if (!attachedAuto && inst && item.position[1] === 0 && Math.abs(inst.localMinY) > 0.002) {
-    item.position[1] = Number((-inst.localMinY * item.scale[1]).toFixed(3))
+  if (!attachedAuto && inst && item.position[1] === 0) {
+    item.position[1] = Number((heightAt(sceneSpec.ground, item.position[0], item.position[2]) - inst.localMinY * item.scale[1]).toFixed(3))
     applyItemTransform(inst.wrapper, item)
   }
   viewport?.refreshShadows()
@@ -1989,12 +2118,17 @@ async function duplicateItem(id: string) {
     src.position[1],
     Number((src.position[2] + 0.52).toFixed(2)),
   ]
+  followHorizontalMove(src.position, copy.position)
   sceneSpec.items.push(copy)
   await mountSingleItem(copy)
   viewport?.refreshShadows()
   selectItem(copy.id)
   activityLog.action(`复制资产「${src.name}」→「${copy.name}」`, { srcId: id, newId: copy.id }, 'scene')
   message(`已复制「${copy.name}」`)
+}
+
+function followHorizontalMove(from: XYZ, to: XYZ) {
+  to[1] += heightAt(sceneSpec.ground, to[0], to[2]) - heightAt(sceneSpec.ground, from[0], from[2])
 }
 
 function groundSelectedItem() {
@@ -2006,7 +2140,7 @@ function groundSelectedItem() {
   inst.wrapper.updateMatrixWorld(true)
   const box = new Box3().setFromObject(inst.wrapper)
   if (!box.isEmpty() && Number.isFinite(box.min.y)) {
-    item.position[1] = Number((item.position[1] - box.min.y).toFixed(3))
+    item.position[1] = Number((item.position[1] - box.min.y + heightAt(sceneSpec.ground, item.position[0], item.position[2])).toFixed(3))
     applyItemTransform(inst.wrapper, item)
     syncAttachedVinesTransform(item.id)
     viewport?.refreshSelectionBox()
@@ -2750,7 +2884,7 @@ function refreshSceneCapture(forceName = false) {
   if (forceName || !capName.value.trim()) {
     capName.value = sceneSpec.name || '我的组装场景'
   }
-  let totalTris = paintedGrass.stats().triangles
+  let totalTris = groundTriangles() + paintedGrass.stats().triangles
   for (const inst of instances.values()) totalTris += inst.triangles
   const grassCount = paintedGrass.stats().clusters
   capMeta.textContent = grassCount > 0
@@ -2942,7 +3076,7 @@ async function restoreInlineGlbPayloads(scene: AssemblySceneSpec): Promise<void>
 
 async function saveCurrentSceneAsNew(customName?: string) {
   const name = (customName ?? byId<HTMLInputElement>('as-cap-name').value).trim() || sceneSpec.name || '我的组装场景'
-  let totalTris = 0
+  let totalTris = groundTriangles()
   for (const inst of instances.values()) totalTris += inst.triangles
   const thumb = viewport ? viewport.snapshotDataUrl('image/jpeg', 320, 220) : ''
   const portable = await hydratePortableGlbPayloads(sceneSpec)
@@ -2965,7 +3099,7 @@ async function saveCurrentSceneAsNew(customName?: string) {
 }
 
 async function overwriteSavedScene(id: string, customName?: string) {
-  let totalTris = 0
+  let totalTris = groundTriangles()
   for (const inst of instances.values()) totalTris += inst.triangles
   const thumb = viewport ? viewport.snapshotDataUrl('image/jpeg', 320, 220) : ''
   const portable = await hydratePortableGlbPayloads(sceneSpec)
@@ -3056,7 +3190,9 @@ const bindTransformNumber = (id: string, apply: (item: AssemblyItem, val: number
     const v = Number(inp.value)
     if (!item || !inst || item.locked || !Number.isFinite(v)) return
     beginGestureUndo()
+    const from: XYZ = [...item.position]
     apply(item, v)
+    followHorizontalMove(from, item.position)
     applyItemTransform(inst.wrapper, item)
     syncAttachedVinesTransform(item.id)
     viewport?.refreshSelectionBox()
@@ -3574,7 +3710,10 @@ byId('as-hier-list').addEventListener('click', ev => {
 
 // Ground controls
 const updateGround = (mut: () => void, reframeShadow = true) => {
+  const previous = { ...sceneSpec.ground }
   mut()
+  if (previous.heightsMm && (previous.size !== sceneSpec.ground.size || previous.style !== sceneSpec.ground.style))
+    followGround(previous)
   syncGroundInputs()
   void rebuildGround(reframeShadow)
 }
@@ -3723,7 +3862,7 @@ async function loadSavedSceneById(id: string): Promise<boolean> {
 
 // Clear, JSON import/export, Asset JSON import, PNG snapshot, GLB export
 byId('as-clear-btn').onclick = async () => {
-  if (!sceneSpec.items.length && !(sceneSpec.grassPaint?.length) && !sceneSpec.groundPaint && !sceneSpec.ground.builtInTurf) {
+  if (!sceneSpec.items.length && !(sceneSpec.grassPaint?.length) && !sceneSpec.groundPaint && !sceneSpec.ground.heightsMm && !sceneSpec.ground.builtInTurf) {
     message('当前画布已经是空的')
     return
   }
@@ -3731,6 +3870,7 @@ byId('as-clear-btn').onclick = async () => {
   sceneSpec.items = []
   sceneSpec.grassPaint = undefined
   sceneSpec.groundPaint = undefined
+  sceneSpec.ground.heightsMm = undefined
   sceneSpec.ground.builtInTurf = false
   selectedId = undefined
   activeBuiltInCaseId = undefined
@@ -4295,7 +4435,8 @@ byId('canvas').addEventListener('wheel', ev => {
   ev.preventDefault()
   ev.stopPropagation()
   const step = ev.deltaY < 0 ? 0.12 : -0.12
-  if (activeBrushTool === 'terrain') {
+  if (activeBrushTool === 'height') adjustHeightRadius(step)
+  else if (activeBrushTool === 'terrain') {
     terrainOpts.radius = Number(Math.max(0.20, Math.min(3.5, terrainOpts.radius + step)).toFixed(2))
     syncTerrainSliderOutputs()
     viewport?.refreshBrushHover(ev.shiftKey)
@@ -4401,6 +4542,11 @@ window.addEventListener('keydown', ev => {
     flashBrushHud(next === 'grass' ? `🌿 刷草笔刷已开启（其他模型已锁定）· 半径 ${brushOpts.radius.toFixed(2)}m` : '已退出刷草笔刷')
     return
   }
+  if (code === 'KeyH' || key === 'h') {
+    ev.preventDefault()
+    if (!ev.repeat) setActiveBrushTool(activeBrushTool === 'height' ? 'none' : 'height')
+    return
+  }
   if (code === 'KeyT' || key === 't') {
     if (ev.repeat) return
     ev.preventDefault()
@@ -4413,7 +4559,8 @@ window.addEventListener('keydown', ev => {
     ev.preventDefault()
     const shrink = code === 'BracketLeft' || key === '[' || key === '【'
     const step = shrink ? -0.15 : 0.15
-    if (activeBrushTool === 'terrain') {
+    if (activeBrushTool === 'height') adjustHeightRadius(step)
+    else if (activeBrushTool === 'terrain') {
       terrainOpts.radius = Number(Math.max(0.20, Math.min(3.5, terrainOpts.radius + step)).toFixed(2))
       syncTerrainSliderOutputs()
       viewport?.refreshBrushHover(ev.shiftKey)
@@ -4458,9 +4605,9 @@ window.addEventListener('keydown', ev => {
     if (viewport?.isVineEditMode()) {
       setSceneVineEditMode(false)
     } else if (viewport?.isBrushMode()) {
-      const wasTerrain = activeBrushTool === 'terrain'
+      const previousTool = activeBrushTool
       setBrushModeEnabled(false)
-      flashBrushHud(wasTerrain ? '已退出地形材质笔刷' : '已退出刷草笔刷')
+      flashBrushHud(previousTool === 'height' ? '已退出高度笔刷' : previousTool === 'terrain' ? '已退出地形材质笔刷' : '已退出刷草笔刷')
     }
     else if (!casesDrawer.hidden) closeCasesDrawer()
     else selectItem(undefined)
@@ -4677,12 +4824,13 @@ Object.assign(window, {
       byId('as-clear-btn').click()
       await new Promise(r => setTimeout(r, 80))
     },
-    exportGlbBase64: async (opts?: Parameters<typeof exportGlb>[1], includeLighting = false) => {
+    exportGlbBase64: async (opts?: Parameters<typeof exportGlb>[1], includeLighting = false, includeTerrain = false) => {
       if (!viewport) throw new Error('场景视口尚未初始化')
       const filename = `${safeFileSlug()}${opts?.mode === 'merged' ? '-merged' : ''}.glb`
+      const terrain = includeTerrain ? terrainData(sceneSpec.ground) : undefined
       const lighting = includeLighting ? viewport.captureThreeLighting() : undefined
       const blob = await exportGlb(viewport.getLod0ExportRoot(), opts)
-      return { base64: await blobToBase64(blob), bytes: blob.size, filename, lighting }
+      return { base64: await blobToBase64(blob), bytes: blob.size, filename, lighting, terrain }
     },
     setItemTransform(id: string, patch: Partial<Pick<AssemblyItem, 'position' | 'rotation' | 'scale'>>) {
       const item = sceneSpec.items.find(x => x.id === id)
@@ -4723,7 +4871,7 @@ Object.assign(window, {
     getReference: () => refCompare?.getCurrent(),
     grassBrush: {
       setEnabled: (on: boolean) => setBrushModeEnabled(on),
-      isEnabled: () => Boolean(viewport?.isBrushMode()),
+      isEnabled: () => activeBrushTool === 'grass',
       getOptions: () => ({ ...brushOpts, species: [...brushOpts.species] }),
       setOptions: (patch: Partial<GrassBrushOptions>) => {
         Object.assign(brushOpts, patch)
@@ -4764,6 +4912,21 @@ Object.assign(window, {
         updateStatsUi()
       },
       stats: () => paintedGrass.stats(),
+    },
+    heightBrush: {
+      isEnabled: () => activeBrushTool === 'height',
+      setEnabled: (on: boolean) => setActiveBrushTool(on ? 'height' : 'none'),
+      sample: (x: number, z: number) => heightAt(sceneSpec.ground, x, z),
+      stamp(x: number, z: number, options: Partial<HeightOptions> = {}) {
+        const next = sculpt(sceneSpec.ground, x, z, { ...heightDefaults, ...options })
+        if (next) replaceHeights(next)
+        return heightAt(sceneSpec.ground, x, z)
+      },
+      reset: () => { if (sceneSpec.ground.heightsMm) replaceHeights(undefined) },
+      data: () => cloneJson(terrainData(sceneSpec.ground)),
+      importPng: (bytes: Uint8Array, black?: number, white?: number) =>
+        replaceHeights(decodeHeightPng(bytes, black, white)),
+      exportPng: () => encodeHeightPng(terrainData(sceneSpec.ground).heightsMm),
     },
     terrainBrush: {
       setEnabled: (on: boolean) => setActiveBrushTool(on ? 'terrain' : 'none'),
@@ -4818,8 +4981,8 @@ Object.assign(window, {
     closeCases: () => closeCasesDrawer(),
     stats: () => {
       viewport?.updateLods()
-      let lod0Triangles = paintedGrass.stats().triangles
-      let activeTriangles = paintedGrass.stats().triangles
+      let lod0Triangles = groundTriangles() + paintedGrass.stats().triangles
+      let activeTriangles = lod0Triangles
       for (const item of sceneSpec.items) {
         const inst = instances.get(item.id)
         if (!inst || !item.visible) continue

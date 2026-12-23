@@ -9,6 +9,7 @@ import {
 import { foliageRvt, makeLeafMaterial, resetFoliageRvtTexture } from '../broadleaf/leaf-material'
 import { rng } from '../shape'
 import { CrownEnvelope } from '../tree/envelope'
+import { heightAt } from './height-field'
 import { buildGround } from '../tree/ground'
 import { presetSpec, type TreeSpec } from '../tree/spec'
 import { groundPathStrengthAt, type BuiltGround } from './ground'
@@ -674,7 +675,7 @@ export class PaintedGrassLayer {
 
       const cluster: GrassPaintCluster = {
         x: Number(px.toFixed(3)),
-        y: 0,
+        y: heightAt(ground, Number(px.toFixed(3)), Number(pz.toFixed(3))),
         z: Number(pz.toFixed(3)),
         yaw,
         scale,
@@ -780,7 +781,7 @@ export class PaintedGrassLayer {
       const species = activeSpecies[Math.floor(random() * activeSpecies.length)]
       const cluster: GrassPaintCluster = {
         x: Number(px.toFixed(3)),
-        y: 0,
+        y: heightAt(ground, Number(px.toFixed(3)), Number(pz.toFixed(3))),
         z: Number(pz.toFixed(3)),
         yaw: Number((random() * 360).toFixed(1)),
         scale: Number((scaleLo + random() * (scaleHi - scaleLo)).toFixed(3)),
@@ -823,6 +824,7 @@ export class PaintedGrassLayer {
 }
 
 export interface BrushCursorRing {
+  ground?: AssemblyGroundSpec
   group: Group
   setPose(x: number, y: number, z: number, radius: number, erase: boolean, visible: boolean, paintHex?: string): void
   dispose(): void
@@ -888,6 +890,17 @@ export function createBrushCursorRing(): BrushCursorRing {
       const r = Math.max(0.15, radius)
       ringMesh.scale.set(r, 1, r)
       discMesh.scale.set(r, 1, r)
+      // Drape the footprint over the terrain rather than projecting a flat ring into the hill.
+      for (const geo of [ringGeo, discGeo]) {
+        const pos = geo.getAttribute('position')
+        const g = this.ground
+        for (let i = 0; i < pos.count; i++) {
+          const h = g?.heightsMm ? heightAt(g, x + r * pos.getX(i), z + r * pos.getZ(i)) : y
+          pos.setY(i, h - y)
+        }
+        pos.needsUpdate = true
+        geo.computeBoundingSphere()
+      }
       const hex = erase ? '#ef4444' : paintHex
       ringMat.color.set(hex)
       discMat.color.set(hex)

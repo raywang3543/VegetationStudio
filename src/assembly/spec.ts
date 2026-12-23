@@ -1,6 +1,7 @@
 // Scene Assembly Studio data model, schema validation, and item factory helpers.
 // Supports unlimited independent trees, shrubs, flowers, grass, rocks, and multi-part AI scenes
 // positioned freely on a configurable painterly diorama ground tile.
+import { validHeights } from './height-field'
 import { leafTextureSources, parseAiScene, type AiSceneSpec, type LeafTextureSource } from '../ai/scene'
 import { getClayPreset, isClayArchetype, parseClaySpec, type ClayAssetSpec } from '../clay/spec'
 import type { PolyCsgPresetId } from '../rock-v2/poly-csg'
@@ -142,6 +143,7 @@ export interface GrassPaintCluster {
 
 export interface AssemblyGroundSpec {
   style: GroundStyle
+  heightsMm?: number[]
   size: number
   thickness: number
   grassColor: string
@@ -601,6 +603,7 @@ export function parseAssemblyGround(raw: unknown): AssemblyGroundSpec {
   if (!raw || typeof raw !== 'object') return d
   const g = raw as Record<string, unknown>
   return {
+    ...(validHeights(g.heightsMm) ? { heightsMm: g.heightsMm.slice() } : {}),
     style: VALID_GROUND_STYLES.has(g.style as GroundStyle) ? (g.style as GroundStyle) : d.style,
     size: clamp(g.size as number, 4, 28, d.size),
     thickness: clamp(g.thickness as number, 0.04, 0.8, d.thickness),

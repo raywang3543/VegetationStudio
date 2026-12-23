@@ -74,6 +74,15 @@ A real-time studio for creating procedural 3D vegetation and rocks and assemblin
   - Export **merged or split GLB**, **separate `glTF + textures/*.png`**, **standard binary `FBX 7.4 + textures/*.png`**, **one-click `LOD0~LOD3.zip`**, or **transparent PNG** across the four studios.
   - Bake procedural bark automatically to BaseColor and Normal PNGs, optionally bake gradients for solid 3D grass, bake high-poly sculpted normals and cavity AO in a dedicated Worker (OpenGL/DirectX), and include wind weights in `UV1 / TEXCOORD_1`.
 
+### Sculpt terrain in Scene Studio
+
+Choose a meadow or path tile and press **H**. Drag to raise, lower, smooth or flatten toward a target elevation. Hold Shift to reverse raising and lowering. Use the bracket keys or Shift and the wheel to change radius. Undo restores the entire stroke. **T** paints surface materials and **B** paints grass. Grass follows the surface. Unlocked objects keep their vertical offset at the pivot and attached vines follow their host. Check wide assets on steep slopes.
+
+- Save the scene or scene JSON to keep editing. Reset clears only the elevation field.
+- Import an 8-bit or 16-bit grayscale PNG up to 4096 × 4096 and 32 MB. Set black and white elevations in metres before importing. The image resamples to the full tile. Export uses a 129 × 129, 16-bit grayscale PNG with black at −8 m and white at +8 m. Use those endpoints for reimport.
+- GLB contains the mesh. Export terrain JSON from the same scene state for gameplay. Version 1 stores tile width in metres (`size`), samples per side (`resolution`) and signed millimetres (`heightsMm`). Samples start at (−X, −Z) and run right along +X, then down along +Z. Each cell splits from top right to bottom left.
+- MCP `scene_grass_and_terrain` accepts `heightAction` (`raise`, `lower`, `smooth`, `flatten`, `sample`, `reset`), `x`, `z` and `heightOptions` (`radius`, `strength`, `target`). Set `includeTerrain: true` in `scene_export_glb` to also write the adjacent `.terrain.json` and return `terrainPath`.
+
 ### Load scenes and lighting in Three.js
 
 Under **Scene Assembly → Export GLB**, leave **Also export Three.js lighting JSON** checked. Desktop saves the GLB and matching `.lighting.json` side by side. The browser downloads a ZIP containing both. For MCP, call `scene_export_glb` with `includeLighting: true`. The returned `lightingPath` points to the JSON beside the GLB.
@@ -163,7 +172,7 @@ start.cmd rock       :: Open Rock Studio (/rock.html)
 # TypeScript type check and Vite production build
 pnpm run build
 
-# Run the Vitest suite (27 files, 349 tests)
+# Run the Vitest suite
 pnpm test
 
 # Launch Electron or package a portable Windows EXE
@@ -207,7 +216,7 @@ Vegetation Studio/
 ├── public/showcases/          # 3D gallery thumbnails
 ├── textures/                  # Bundled placeholder and procedural textures
 ├── experiments/               # Early pine and fir branch card comparisons
-├── tests/                     # Vitest suite (27 files, 349 tests)
+├── tests/                     # Vitest suite
 └── docs/                      # Algorithm notes, changelog, and screenshots
 ```
 

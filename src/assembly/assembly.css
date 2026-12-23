@@ -1444,3 +1444,26 @@ body.as-body .bar {
 }
 .as-host-add-vine-btn:hover { background: #e2f1e5; }
 
+
+#as-height-card [data-height-mode][aria-pressed="true"] {
+  background: #2b6b43;
+  color: white;
+  border-color: #2b6b43;
+}
+#as-height-card [hidden] { display: none; }
+.as-height-note, .as-height-scale {
+  color: #526554;
+  font-size: 11px;
+  line-height: 1.6;
+  margin: 8px 0 0;
+}
+.as-height-scale { display: flex; gap: 8px; }
+.as-height-scale label { flex: 1; }
+.as-height-scale input {
+  width: 100%;
+  padding: 3px 5px;
+  background: #fff;
+  border: 1px solid #d2dac8;
+  border-radius: 5px;
+}
+#as-height-card button:disabled { opacity: .5; cursor: default; }

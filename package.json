@@ -80,6 +80,7 @@
     }
   },
   "dependencies": {
+    "fast-png": "^8.0.0",
     "manifold-3d": "^3.5.5",
     "three": "^0.184.0"
   },
