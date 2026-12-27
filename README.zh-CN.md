@@ -136,7 +136,7 @@ scene.add(hemisphere, gltf.scene)
 使用 `pnpm run client`、`./start-client.sh` 或 `start-client.bat` 启动桌面端。独立克隆时，首次启动会把 Electron 安装到仓库的 `.electron/<版本>/<平台>-<架构>/`。作为 SakuraGame 子模块时，六个工具共用 `ThirdParty/.electron/`。更新后请运行 `pnpm install --frozen-lockfile`，以应用锁文件指定的 Electron 补丁。
 
 ### 环境要求
-- **Node.js** `20.19+` 或 `22.12+`
+- **Node.js** `24.x`
 - **pnpm** `10.30.1`
 - 支持 **WebGL 2** 的现代浏览器（Chrome / Edge / Firefox）
 

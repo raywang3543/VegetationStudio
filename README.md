@@ -136,7 +136,7 @@ Set `castShadow` and `receiveShadow` on imported meshes as needed. When lights o
 Launch the desktop app with `pnpm run client`, `./start-client.sh`, or `start-client.bat`. For standalone clones, the first launch installs Electron in `.electron/<version>/<platform>-<arch>/` inside the repository. As SakuraGame submodules, the six tools share `ThirdParty/.electron/`. After updating, run `pnpm install --frozen-lockfile` to apply the Electron patch specified in the lockfile.
 
 ### Requirements
-- **Node.js** `20.19+` or `22.12+`
+- **Node.js** `24.x`
 - **pnpm** `10.30.1`
 - A modern browser with **WebGL 2** support (Chrome, Edge, or Firefox)
 
