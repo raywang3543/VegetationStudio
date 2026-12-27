@@ -30,7 +30,7 @@ const MIME_TYPES = {
   '.woff2': 'font/woff2',
 }
 
-function createMiddlewareRunner() {
+export function createMiddlewareRunner() {
   const stack = []
   return {
     use(prefix, handler) {
@@ -96,7 +96,7 @@ function checkBearerToken(req, expectedToken) {
 
 const staticFileCache = new Map()
 
-function serveStaticFile(distDir, req, res) {
+export function serveStaticFile(distDir, req, res) {
   let rawPath
   try {
     rawPath = decodeURIComponent((req.url || '/').split('?')[0])

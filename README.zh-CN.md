@@ -133,21 +133,27 @@ scene.add(hemisphere, gltf.scene)
 
 ## 快速开始
 
-使用 `pnpm run client`、`./start-client.sh` 或 `start-client.bat` 启动桌面端。独立克隆时，首次启动会把 Electron 安装到仓库的 `.electron/<版本>/<平台>-<架构>/`。作为 SakuraGame 子模块时，六个工具共用 `ThirdParty/.electron/`。更新后请运行 `pnpm install --frozen-lockfile`，以应用锁文件指定的 Electron 补丁。
+使用 `pnpm run client`、`./start-client.sh` 或 `start-client.bat` 启动桌面端。独立克隆时，首次启动会把 Electron 安装到仓库的 `.electron/<版本>/<平台>-<架构>/`。作为 SakuraGame 子模块时，七个工具共用 `ThirdParty/.electron/`。更新后请运行 `pnpm install --frozen-lockfile`，以应用锁文件指定的 Electron 补丁。
 
 ### 环境要求
 - **Node.js** `24.x`
 - **pnpm** `10.30.1`
 - 支持 **WebGL 2** 的现代浏览器（Chrome / Edge / Firefox）
 
+### 依赖管理
+
+首次运行 `pnpm install --frozen-lockfile` 只安装运行依赖。网页、桌面和 MCP 启动的源码客户端复用 `dist/`。贴图命令行首次使用时单独构建并缓存计算模块。MCP 请求不会逐次安装依赖。默认环境下，构建成功或失败后都会清理临时依赖。
+
+频繁构建用 `pnpm run setup:build` 保留构建工具。开发和测试用 `pnpm run setup:dev` 保留完整依赖，测试脚本也会自动启用。开发结束或从旧版完整安装升级时，运行 `pnpm run setup:runtime`，保留构建产物、pnpm 共享存储和 Electron。
+
 ### 安装与启动
 
 ```bash
 pnpm install --frozen-lockfile
-pnpm run dev
+pnpm run preview
 ```
 
-启动后打开浏览器访问终端输出的地址（默认 `http://127.0.0.1:7005`）：
+打开 `http://127.0.0.1:7006/`。开发时运行 `pnpm run dev`，使用 7005 端口的热更新服务。
 
 | 入口路径 | 说明 |
 | --- | --- |

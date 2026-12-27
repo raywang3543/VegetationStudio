@@ -1,0 +1,13 @@
+# A plain install includes only this checkout's runtime (including Electron).
+recursiveInstall: false
+packages:
+  - tooling/*
+# Build scripts and tests resolve these tools from the project root.
+publicHoistPattern:
+  - '@types/three'
+  - 'electron-builder'
+  - 'manifold-3d'
+  - 'three'
+  - 'typescript'
+  - 'vite'
+  - 'vitest'

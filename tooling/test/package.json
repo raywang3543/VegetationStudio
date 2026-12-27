@@ -1,0 +1,7 @@
+{
+  "name": "@foliage-mass-prototype/test",
+  "private": true,
+  "devDependencies": {
+    "electron-builder": "^26.18.0"
+  }
+}

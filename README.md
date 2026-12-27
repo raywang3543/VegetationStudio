@@ -133,21 +133,27 @@ Set `castShadow` and `receiveShadow` on imported meshes as needed. When lights o
 
 ## Quick start
 
-Launch the desktop app with `pnpm run client`, `./start-client.sh`, or `start-client.bat`. For standalone clones, the first launch installs Electron in `.electron/<version>/<platform>-<arch>/` inside the repository. As SakuraGame submodules, the six tools share `ThirdParty/.electron/`. After updating, run `pnpm install --frozen-lockfile` to apply the Electron patch specified in the lockfile.
+Launch the desktop app with `pnpm run client`, `./start-client.sh`, or `start-client.bat`. For standalone clones, the first launch installs Electron in `.electron/<version>/<platform>-<arch>/` inside the repository. As SakuraGame submodules, the seven tools share `ThirdParty/.electron/`. After updating, run `pnpm install --frozen-lockfile` to apply the Electron patch specified in the lockfile.
 
 ### Requirements
 - **Node.js** `24.x`
 - **pnpm** `10.30.1`
 - A modern browser with **WebGL 2** support (Chrome, Edge, or Firefox)
 
+### Dependency profiles
+
+On a fresh checkout, `pnpm install --frozen-lockfile` installs the runtime. Web, desktop and MCP-launched source clients reuse `dist/`. The headless texture CLI builds and caches its evaluator separately on first use. MCP requests reuse the running service. From the runtime profile, builds release temporary packages on success or failure.
+
+Use `pnpm run setup:build` to keep build tools or `pnpm run setup:dev` for the full development environment. Test scripts can select the latter automatically. After development or a previous full install, run `pnpm run setup:runtime` to remove local tooling and keep builds, the pnpm store and Electron.
+
 ### Install and launch
 
 ```bash
 pnpm install --frozen-lockfile
-pnpm run dev
+pnpm run preview
 ```
 
-Open the address printed in the terminal (default `http://127.0.0.1:7005`).
+Open `http://127.0.0.1:7006/`. For hot reload, run `pnpm run dev` on port 7005.
 
 | Entry path | Description |
 | --- | --- |

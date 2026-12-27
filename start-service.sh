@@ -5,13 +5,7 @@ CDPATH='' cd -- "$(dirname -- "${BASH_SOURCE[0]}")"
 
 case "${1:-web}" in
   web)
-    if [[ ! -f node_modules/.modules.yaml || ! -x node_modules/.bin/vite ]]; then
-      pnpm install --frozen-lockfile --prod=false
-    fi
-    if [[ ! -f dist/index.html ]]; then
-      pnpm run build
-    fi
-    exec pnpm run preview --port 7006 --strictPort
+    exec node tooling/serve.mjs
     ;;
   mcp)
     shift

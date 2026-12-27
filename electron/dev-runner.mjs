@@ -20,7 +20,7 @@ export function resolveViteCommand(projectRoot = ROOT) {
     const bin = path.join(projectRoot, 'node_modules', '.bin', 'vite')
     if (fs.existsSync(bin)) return { command: bin, argsPrefix: [] }
   }
-  throw new Error(`Vite CLI not found at ${viteJs}. Run pnpm install --frozen-lockfile first.`)
+  throw new Error(`Vite CLI not found at ${viteJs}. Run pnpm run setup:dev first.`)
 }
 
 export { resolveElectronExecutable }

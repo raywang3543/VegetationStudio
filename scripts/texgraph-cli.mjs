@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Headless Node CLI for Texture Node Editor v2 & Agent-Native Reference Replication.
- * Uses Vite SSR module loader to execute the exact same pure-TypeScript CPU evaluator,
+ * Uses a cached Node bundle of the same TypeScript CPU evaluator,
  * RefAnalyzer, RefScorer, and Optimizer as the browser & Vitest suite.
  *
  * Commands:
@@ -12,12 +12,8 @@
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { basename, join, resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
-import { createServer } from 'vite'
-import { decodePngFile, encodePngFile } from './png-node.mjs'
-
-const __dirname = fileURLToPath(new URL('.', import.meta.url))
-const ROOT = resolve(__dirname, '..')
+import { setup } from '../tooling/setup.mjs'
+import * as pngMod from './png-node.mjs'
 
 function parseArgs(argv) {
   const pos = []
@@ -59,23 +55,10 @@ async function main() {
     process.exit(0)
   }
 
-  const vite = await createServer({
-    root: ROOT,
-    server: { middlewareMode: true, hmr: false },
-    appType: 'custom',
-    logLevel: 'silent',
-  })
-
-  try {
-    const pngMod = { decodePngFile, encodePngFile }
-    const imgMod = await vite.ssrLoadModule('/src/texgraph/image-utils.ts')
-    const nodesMod = await vite.ssrLoadModule('/src/texgraph/nodes.ts')
-    const engineMod = await vite.ssrLoadModule('/src/texgraph/engine.ts')
-    const analyzeMod = await vite.ssrLoadModule('/src/texgraph/ref-analyze.ts')
-    const scoreMod = await vite.ssrLoadModule('/src/texgraph/ref-score.ts')
-    const agentMod = await vite.ssrLoadModule('/src/texgraph/agent-api.ts')
-
-    if (cmd === 'analyze') {
+  setup('prepare', 'build:texgraph')
+  const { imgMod, nodesMod, engineMod, analyzeMod, scoreMod, agentMod } = await import('../tooling/dist/texgraph.mjs')
+  switch (cmd) {
+    case 'analyze': {
       const refPath = resolve(args[0])
       const outDir = resolve(flags.out || './out-texgraph')
       const res = Number(flags.res || 512)
@@ -107,7 +90,7 @@ async function main() {
       return
     }
 
-    if (cmd === 'score') {
+    case 'score': {
       const refPath = resolve(args[0])
       const graphPath = resolve(args[1])
       const res = Number(flags.res || 256)
@@ -125,7 +108,7 @@ async function main() {
       return
     }
 
-    if (cmd === 'render') {
+    case 'render': {
       const graphPath = resolve(args[0])
       const outDir = resolve(flags.out || './out-render')
       const res = Number(flags.res || 512)
@@ -144,7 +127,7 @@ async function main() {
       return
     }
 
-    if (cmd === 'optimize') {
+    case 'optimize': {
       const refPath = resolve(args[0])
       const outDir = resolve(flags.out || './out-optimize')
       const res = Number(flags.res || 512)
@@ -211,9 +194,8 @@ async function main() {
       return
     }
 
-    throw new Error(`Unknown command: ${cmd}`)
-  } finally {
-    await vite.close()
+    default:
+      throw new Error(`Unknown command: ${cmd}`)
   }
 }
 

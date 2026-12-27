@@ -13,13 +13,6 @@ if errorlevel 1 goto missing
 where /q pnpm
 if errorlevel 1 goto missing
 
-if not exist "node_modules\.modules.yaml" goto install
-if exist "node_modules\.bin\vite.cmd" goto launch
-:install
-call pnpm install --frozen-lockfile --prod=false
-if errorlevel 1 goto fail
-:launch
-
 set "ENTRY=/broadleaf.html"
 set "MODE_NAME=经典工作台 · Vegetation Studio v2"
 if /i "%~1"=="" goto mode_ok

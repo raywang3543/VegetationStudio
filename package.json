@@ -10,14 +10,20 @@
   },
   "scripts": {
     "client": "pnpm run electron",
-    "dev": "vite --host 127.0.0.1",
-    "build": "tsc --noEmit && vite build",
-    "test": "vitest run --maxWorkers=2 --testTimeout=30000",
-    "preview": "vite preview --host 127.0.0.1",
-    "electron": "pnpm run build && electron electron/main.mjs",
-    "electron:dev": "node electron/dev-runner.mjs",
+    "dev": "node tooling/setup.mjs dev && vite --host 127.0.0.1",
+    "build": "node tooling/setup.mjs compile build",
+    "test": "node tooling/setup.mjs dev && vitest run --maxWorkers=2 --testTimeout=30000",
+    "preview": "node tooling/serve.mjs",
+    "electron": "node tooling/setup.mjs prepare && electron electron/main.mjs",
+    "electron:dev": "node tooling/setup.mjs dev && node electron/dev-runner.mjs",
     "mcp": "node mcp/server.mjs",
-    "dist:win": "pnpm run build && electron-builder --win dir portable"
+    "dist:win": "node tooling/setup.mjs compile dist:win",
+    "setup:runtime": "node tooling/setup.mjs runtime",
+    "setup:build": "node tooling/setup.mjs build",
+    "setup:dev": "node tooling/setup.mjs dev",
+    "internal:build:texgraph": "node tooling/texgraph.mjs",
+    "internal:build": "tsc --noEmit && vite build",
+    "internal:dist:win": "tsc --noEmit && vite build && electron-builder --win dir portable"
   },
   "build": {
     "appId": "com.yyegame.vegetation-studio",
@@ -83,17 +89,10 @@
     }
   },
   "dependencies": {
-    "fast-png": "^8.0.0",
-    "manifold-3d": "^3.5.5",
-    "three": "^0.184.0"
+    "fast-png": "^8.0.0"
   },
   "devDependencies": {
-    "@types/three": "^0.184.0",
-    "electron": "45.6.1",
-    "electron-builder": "^26.18.0",
-    "typescript": "5.9.3",
-    "vite": "8.4.4",
-    "vitest": "5.1.0"
+    "electron": "45.6.1"
   },
   "packageManager": "pnpm@10.30.1",
   "pnpm": {

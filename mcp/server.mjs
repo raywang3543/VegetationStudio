@@ -160,6 +160,11 @@ async function launchDesktopApp() {
         windowsHide: headless,
       })
     } else {
+      // Source checkouts may not have built the renderer yet. Packaged apps include it.
+      if (fs.existsSync(path.join(PROJECT_ROOT, 'tooling/setup.mjs'))) {
+        const { setup } = await import('../tooling/setup.mjs')
+        setup('prepare')
+      }
       const electronLaunch = resolveElectronExecutable(PROJECT_ROOT)
       const mainEntry = path.join(PROJECT_ROOT, 'electron', 'main.mjs')
       child = spawn(

@@ -16,22 +16,22 @@ importers:
       fast-png:
         specifier: ^8.0.0
         version: 8.0.0
+    devDependencies:
+      electron:
+        specifier: 45.6.1
+        version: 45.6.1(patch_hash=c50771873a1a9ed38bc5a84e0716dee7d969899cf5c5709b79c332ce40b41c61)
+
+  tooling/build:
+    devDependencies:
+      '@types/three':
+        specifier: ^0.184.0
+        version: 0.184.1
       manifold-3d:
         specifier: ^3.5.5
         version: 3.5.5(@gltf-transform/core@4.5.1)(@gltf-transform/extensions@4.5.1)(@gltf-transform/functions@4.5.1(@types/node@24.19.2))(esbuild-wasm@0.27.7)
       three:
         specifier: ^0.184.0
         version: 0.184.0
-    devDependencies:
-      '@types/three':
-        specifier: ^0.184.0
-        version: 0.184.1
-      electron:
-        specifier: 45.6.1
-        version: 45.6.1(patch_hash=c50771873a1a9ed38bc5a84e0716dee7d969899cf5c5709b79c332ce40b41c61)
-      electron-builder:
-        specifier: ^26.18.0
-        version: 26.18.0(electron-builder-squirrel-windows@26.18.0)
       typescript:
         specifier: 5.9.3
         version: 5.9.3
@@ -41,6 +41,12 @@ importers:
       vitest:
         specifier: 5.1.0
         version: 5.1.0(@types/node@24.19.2)(vite@8.4.4(@types/node@24.19.2)(jiti@2.7.0))
+
+  tooling/test:
+    devDependencies:
+      electron-builder:
+        specifier: ^26.18.0
+        version: 26.18.0(electron-builder-squirrel-windows@26.18.0)
 
 packages:
 
